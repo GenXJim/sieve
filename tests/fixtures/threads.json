@@ -1,0 +1,18 @@
+{
+ "P-02": {
+  "messages": [
+   {
+    "role": "user",
+    "content": "Is there a free alternative?",
+    "at": "2026-11-01T11:00:00.000Z"
+   },
+   {
+    "role": "assistant",
+    "content": "Not on the card.",
+    "at": "2026-11-01T11:00:05.000Z"
+   }
+  ],
+  "needs_code": false,
+  "updated": "2026-11-01T11:00:05.000Z"
+ }
+}

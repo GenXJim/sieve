@@ -1,0 +1,244 @@
+[
+ {
+  "id": "P-01",
+  "title": "Auto summary of daily picks",
+  "target": "claude",
+  "recommend": "implement",
+  "rank": 1,
+  "effort": "S",
+  "what_it_does": "Auto summary of daily picks does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because it fits how you already work.",
+  "overlap": {
+   "status": "none",
+   "evidence": "Checked the existing tools for P-01."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-01",
+    "url": "https://example.com/P-01",
+    "ids": [
+     "n-P-01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P-02",
+  "title": "Paid clip finder",
+  "target": "project",
+  "recommend": "implement",
+  "rank": 2,
+  "effort": "M",
+  "what_it_does": "Paid clip finder does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because it fits how you already work.",
+  "overlap": {
+   "status": "none",
+   "evidence": "Checked the existing tools for P-02."
+  },
+  "costs_limits": "The vendor charges 20 dollars a month.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "yes",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-02",
+    "url": "https://example.com/P-02",
+    "ids": [
+     "n-P-02"
+    ]
+   }
+  ],
+  "clean_room": "Build our own matcher from public principles only."
+ },
+ {
+  "id": "P-03",
+  "title": "Queue viewer",
+  "target": "claude",
+  "recommend": "implement",
+  "rank": 3,
+  "effort": "S",
+  "what_it_does": "Queue viewer does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because it fits how you already work.",
+  "overlap": {
+   "status": "none",
+   "evidence": "Checked the existing tools for P-03."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-03",
+    "url": "https://example.com/P-03",
+    "ids": [
+     "n-P-03"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P-04",
+  "title": "Voice memo inbox",
+  "target": "codex",
+  "recommend": "implement",
+  "rank": 4,
+  "effort": "L",
+  "what_it_does": "Voice memo inbox does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because it fits how you already work.",
+  "overlap": {
+   "status": "none",
+   "evidence": "Checked the existing tools for P-04."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-04",
+    "url": "https://example.com/P-04",
+    "ids": [
+     "n-P-04"
+    ]
+   }
+  ],
+  "ready": false
+ },
+ {
+  "id": "P-05",
+  "title": "Fancy theme packs",
+  "target": "project",
+  "recommend": "dont",
+  "rank": 5,
+  "effort": "M",
+  "what_it_does": "Fancy theme packs does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because something close to it already exists.",
+  "overlap": {
+   "status": "partial",
+   "evidence": "Checked the existing tools for P-05."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-05",
+    "url": "https://example.com/P-05",
+    "ids": [
+     "n-P-05"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P-06",
+  "title": "Chat badge counts",
+  "target": "claude",
+  "recommend": "dont",
+  "rank": 6,
+  "effort": "S",
+  "what_it_does": "Chat badge counts does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because something close to it already exists.",
+  "overlap": {
+   "status": "partial",
+   "evidence": "Checked the existing tools for P-06."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-06",
+    "url": "https://example.com/P-06",
+    "ids": [
+     "n-P-06"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P-07",
+  "title": "Auto tweet drafts",
+  "target": "codex",
+  "recommend": "dont",
+  "rank": 7,
+  "effort": "S",
+  "what_it_does": "Auto tweet drafts does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because something close to it already exists.",
+  "overlap": {
+   "status": "partial",
+   "evidence": "Checked the existing tools for P-07."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-07",
+    "url": "https://example.com/P-07",
+    "ids": [
+     "n-P-07"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P-08",
+  "title": "Plugin marketplace sync",
+  "target": "project",
+  "recommend": "dont",
+  "rank": 8,
+  "effort": "L",
+  "what_it_does": "Plugin marketplace sync does one clear thing for the workflow.",
+  "improves": "It saves a few minutes on each run.",
+  "why": "Because something close to it already exists.",
+  "overlap": {
+   "status": "partial",
+   "evidence": "Checked the existing tools for P-08."
+  },
+  "costs_limits": "Free to build, no new service.",
+  "acceptance_check": "Run it once and compare the output to the old way.",
+  "paywalled": "no",
+  "risks": "Low risk.",
+  "depth_note": "full article",
+  "sources": [
+   {
+    "newsletter": "The Rundown",
+    "item": "Item for P-08",
+    "url": "https://example.com/P-08",
+    "ids": [
+     "n-P-08"
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "F-01",
+  "title": "Clipper CLI",
+  "kind": "tool",
+  "rank": 1,
+  "cost": {
+   "model": "free",
+   "evidence": "Pricing page checked."
+  },
+  "license": "MIT",
+  "what_it_is": "Clipper CLI is a small helper.",
+  "why_for_you": "It could speed up the cut-list step.",
+  "already_have": {
+   "status": "none",
+   "evidence": "Nothing similar installed."
+  },
+  "try_it": "Read the docs and run the sample.",
+  "risk": "Unknown maintainer.",
+  "source": {
+   "newsletter": "TLDR",
+   "item": "Item for F-01",
+   "url": "https://example.com/F-01"
+  },
+  "depth_note": "full page"
+ },
+ {
+  "id": "F-02",
+  "title": "Cutlist Pro",
+  "kind": "tool",
+  "rank": 2,
+  "cost": {
+   "model": "freemium",
+   "evidence": "Pricing page checked."
+  },
+  "license": "MIT",
+  "what_it_is": "Cutlist Pro is a small helper.",
+  "why_for_you": "It could speed up the cut-list step.",
+  "already_have": {
+   "status": "none",
+   "evidence": "Nothing similar installed."
+  },
+  "try_it": "Read the docs and run the sample.",
+  "risk": "Unknown maintainer.",
+  "source": {
+   "newsletter": "TLDR",
+   "item": "Item for F-02",
+   "url": "https://example.com/F-02"
+  },
+  "depth_note": "full page"
+ },
+ {
+  "id": "F-03",
+  "title": "Render Cloud",
+  "kind": "tool",
+  "rank": 3,
+  "cost": {
+   "model": "paid",
+   "evidence": "Pricing page checked."
+  },
+  "license": "MIT",
+  "what_it_is": "Render Cloud is a small helper.",
+  "why_for_you": "It could speed up the cut-list step.",
+  "already_have": {
+   "status": "none",
+   "evidence": "Nothing similar installed."
+  },
+  "try_it": "Read the docs and run the sample.",
+  "risk": "Unknown maintainer.",
+  "source": {
+   "newsletter": "TLDR",
+   "item": "Item for F-03",
+   "url": "https://example.com/F-03"
+  },
+  "depth_note": "full page"
+ },
+ {
+  "id": "F-04",
+  "title": "Beat Sync",
+  "kind": "tool",
+  "rank": 4,
+  "cost": {
+   "model": "free",
+   "evidence": "Pricing page checked."
+  },
+  "license": "MIT",
+  "what_it_is": "Beat Sync is a small helper.",
+  "why_for_you": "It could speed up the cut-list step.",
+  "already_have": {
+   "status": "none",
+   "evidence": "Nothing similar installed."
+  },
+  "try_it": "Read the docs and run the sample.",
+  "risk": "Unknown maintainer.",
+  "source": {
+   "newsletter": "TLDR",
+   "item": "Item for F-04",
+   "url": "https://example.com/F-04"
+  },
+  "depth_note": "full page"
+ },
+ {
+  "id": "F-05",
+  "title": "Studio Suite",
+  "kind": "tool",
+  "rank": 5,
+  "cost": {
+   "model": "paid",
+   "evidence": "Pricing page checked."
+  },
+  "license": "MIT",
+  "what_it_is": "Studio Suite is a small helper.",
+  "why_for_you": "It could speed up the cut-list step.",
+  "already_have": {
+   "status": "none",
+   "evidence": "Nothing similar installed."
+  },
+  "try_it": "Read the docs and run the sample.",
+  "risk": "Unknown maintainer.",
+  "source": {
+   "newsletter": "TLDR",
+   "item": "Item for F-05",
+   "url": "https://example.com/F-05"
+  },
+  "depth_note": "full page"
+ },
+ {
+  "id": "F-06",
+  "title": "Frame Notes",
+  "kind": "tool",
+  "rank": 6,
+  "cost": {
+   "model": "freemium",
+   "evidence": "Pricing page checked."
+  },
+  "license": "MIT",
+  "what_it_is": "Frame Notes is a small helper.",
+  "why_for_you": "It could speed up the cut-list step.",
+  "already_have": {
+   "status": "none",
+   "evidence": "Nothing similar installed."
+  },
+  "try_it": "Read the docs and run the sample.",
+  "risk": "Unknown maintainer.",
+  "source": {
+   "newsletter": "TLDR",
+   "item": "Item for F-06",
+   "url": "https://example.com/F-06"
+  },
+  "depth_note": "full page"
+ }
+]

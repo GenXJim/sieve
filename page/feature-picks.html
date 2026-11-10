@@ -1,0 +1,843 @@
+<title>Feature Picks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a triage ledger. Sticky tally bar over a single column of decision cards; the three buttons are the page's only loud element. */
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #14202b;
+  --ink-2: #4a5967;
+  --line: #d5dce3;
+  --go: #0b7a4b;
+  --go-bg: #dff3e8;
+  --stop: #a3342b;
+  --stop-bg: #f8e1de;
+  --later: #5a4a9a;
+  --later-bg: #e9e5f7;
+  --warn: #8a5a00;
+  --warn-bg: #fbefd0;
+  --focus: #1456d6;
+  --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161d; --surface: #17212b; --ink: #e8eef3; --ink-2: #9db0c0; --line: #2a3a48;
+    --go: #4fcf93; --go-bg: #11382a; --stop: #f08a80; --stop-bg: #3d1c19;
+    --later: #b4a6f0; --later-bg: #2a2447; --warn: #f0c36a; --warn-bg: #3a2c0c; --focus: #7aa7ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161d; --surface: #17212b; --ink: #e8eef3; --ink-2: #9db0c0; --line: #2a3a48;
+  --go: #4fcf93; --go-bg: #11382a; --stop: #f08a80; --stop-bg: #3d1c19;
+  --later: #b4a6f0; --later-bg: #2a2447; --warn: #f0c36a; --warn-bg: #3a2c0c; --focus: #7aa7ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+header { padding-block: 28px 12px; }
+h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.1; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--ink-2); margin: 0; max-width: 62ch; }
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--line); padding-block: 10px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tally { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; font-family: var(--mono); font-size: 13px; }
+.tally b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-go b { color: var(--go); } .t-stop b { color: var(--stop); } .t-later b { color: var(--later); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip {
+  font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2); cursor: pointer; min-height: 32px;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.note { margin: 14px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+.empty { margin: 40px 0; color: var(--ink-2); max-width: 56ch; }
+ul.list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
+article.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+article.card[data-pick="implement"] { border-color: var(--go); }
+article.card[data-pick="dont"] { border-color: var(--stop); opacity: .78; }
+article.card[data-pick="later"] { border-color: var(--later); }
+.top { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 8px; }
+.id { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-2); }
+.tag.rec-implement { background: var(--go-bg); color: var(--go); border-color: transparent; }
+.tag.rec-dont { background: var(--stop-bg); color: var(--stop); border-color: transparent; }
+.tag.pay { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+h2 { font-size: 18px; line-height: 1.25; margin: 0 0 6px; font-weight: 700; text-wrap: balance; }
+.card p { margin: 0 0 8px; max-width: 70ch; }
+.lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); display: block; margin-bottom: 1px; }
+details { margin: 6px 0; font-size: 14px; }
+summary { cursor: pointer; color: var(--ink-2); min-height: 28px; }
+details p, details li { color: var(--ink); }
+details ul { margin: 4px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+a { color: var(--focus); }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pickbtn {
+  font: inherit; font-weight: 700; font-size: 15px; min-height: 44px; padding: 8px 18px; border-radius: 8px;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.pickbtn[data-v="implement"][aria-pressed="true"] { background: var(--go); border-color: var(--go); color: var(--surface); }
+.pickbtn[data-v="dont"][aria-pressed="true"] { background: var(--stop); border-color: var(--stop); color: var(--surface); }
+.pickbtn[data-v="later"][aria-pressed="true"] { background: var(--later); border-color: var(--later); color: var(--surface); }
+.pickbtn:disabled { opacity: .5; cursor: not-allowed; }
+details.thread { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+details.thread > summary { color: var(--ink); font-weight: 700; min-height: 36px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--later-bg); color: var(--later); }
+.msg { margin: 8px 0; padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; border: 1px solid var(--line); }
+.msg.user { background: var(--bg); }
+.msg.assistant { background: var(--surface); }
+.msg.code { background: var(--later-bg); border-color: transparent; }
+.msg .who { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 2px; }
+details.thread textarea { display: block; width: 100%; min-height: 72px; font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+.trow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
+.trow label { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.askbtn { font: inherit; font-weight: 700; min-height: 40px; padding: 6px 16px; border-radius: 8px; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+.askbtn.alt { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.askbtn:disabled { opacity: .5; cursor: not-allowed; }
+.tstatus { font-size: 13px; color: var(--ink-2); min-height: 18px; margin-top: 4px; }
+.picks.decided { align-items: center; gap: 10px 12px; }
+.picks.decided .hint { font-size: 13px; color: var(--ink-2); flex-basis: 100%; max-width: 70ch; }
+.picks.decided .lblq { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.dv { font-weight: 800; font-size: 15px; padding: 8px 16px; border-radius: 8px; color: var(--surface); }
+.dv-own { background: var(--ink); color: var(--bg); }
+.pickbtn[data-v="own"] { border-color: var(--ink-2); }
+article.card[data-pick="own"] { border-color: var(--ink-2); }
+.picks.decided details.owndet { flex-basis: 100%; min-width: 0; }
+.picks.decided details.owndet p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.picks.decided .hint { overflow-wrap: anywhere; min-width: 0; }
+.dv-implement { background: var(--go); } .dv-dont { background: var(--stop); } .dv-later { background: var(--later); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .pickbtn, .chip { transition: background .12s, color .12s; } }
+@media (max-width: 480px) { .pickbtn { flex: 1 1 30%; padding-inline: 8px; } }
+/* Inbox: one undecided item at a time. Full borders and tinted fills only; colours come from the page tokens above. */
+#inbox { position: relative; margin-top: 18px; }
+#inbox [hidden], #execRow[hidden], ul.list[hidden] { display: none !important; }
+.ibtop { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+.ibprog { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink-2); margin-right: auto; }
+.ibbtn { min-height: 44px; min-width: 44px; }
+#inbox kbd { font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; margin-left: 8px; border: 1px solid currentColor; border-radius: 4px; opacity: .85; }
+.iblegend { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.iblegend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 14px; font-size: 14px; }
+.iblegend kbd { margin: 0 8px 0 0; }
+.ibreason { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); color: var(--ink); max-width: 70ch; }
+.ibreason strong { display: block; font-size: 13px; letter-spacing: .02em; }
+.ibreason.go { background: var(--go-bg); border-color: var(--go); } .ibreason.go strong { color: var(--go); }
+.ibreason.stop { background: var(--stop-bg); border-color: var(--stop); } .ibreason.stop strong { color: var(--stop); }
+.ibreason.find { background: var(--later-bg); border-color: var(--later); } .ibreason.find strong { color: var(--later); }
+#ibRegion { min-width: 0; }
+#ibRegion ul.list { margin-top: 0; }
+.ibempty { margin: 24px 0; padding: 18px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-2); font-size: 17px; }
+.ibactions { align-items: center; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: no-preference) { .ibbtn { transition: background .12s, color .12s; } }
+@media (max-width: 480px) { .ibactions .askbtn { flex: 1 1 40%; } .ibactions kbd { display: none; } }
+  .redecide{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;margin-top:8px}
+  .verdict{margin:2px 0 6px;font-weight:600;color:var(--ink-2)}
+  .btnhint{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+  .moredet{margin-top:10px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Feature Picks</h1>
+    <p class="sub">Ideas from your AI newsletters, each checked against what Claude, Codex and your own projects already do. Choose Implement, Don't or Later. Tell Claude "execute my picks" and it builds the Implement ones. Open Discuss on any card to ask a follow-up about just that idea; your list and picks stay as they are.</p>
+  </header>
+  <div class="bar">
+    <div class="chips" id="sections"></div>
+    <div class="tally" id="tally" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <div class="trow" id="execRow"><button class="askbtn" id="execAll" type="button" disabled>Execute Decision</button><button class="askbtn alt" id="dontAll" type="button" disabled>Don't implement the rest</button><span class="tstatus" id="execMsg" role="status"></span></div>
+  </div>
+  <div id="notice"></div>
+  <div id="inbox" hidden></div>
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty">Loading proposals. Each card will show what a feature does, what it improves, whether something like it already exists, and where the idea came from.</p>
+</div>
+
+<script>
+(function () {
+  var proposals = {}, picks = {}, canWrite = true, loaded = false, dbReady = false;
+  var threads = {}, panels = {}, streaming = {}, saving = {}, sampleFn = null, dirty = false;
+  var filter = { target: "all", view: "all" };
+  var db = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? String(u) : null; }
+
+  function rank(p) { return typeof p.rank === "number" ? p.rank : 9999; }
+  /* a decided card leaves the main list; one still queued, building or waiting on Claude Code stays until it settles */
+  function hiddenWhenDecided(id) {
+    var pk = picks[id]; if (!pk || !pk.choice || pk.choice === "later") return false;
+    if (pk.exec === "requested" || pk.exec === "building") return false;
+    return !isWaiting(id);
+  }
+  function decidedCount() { return Object.keys(proposals).filter(hiddenWhenDecided).length; }
+  /* recommended-to-implement cards first, then the ones not recommended; each group keeps its own order */
+  function grp(p) { return p.recommend === "implement" ? 0 : 1; }
+
+  function visible(p) {
+    var pick = picks[p.id] && picks[p.id].choice;
+    if (filter.target !== "all" && p.target !== filter.target) return false;
+    if (filter.view !== "picked" && filter.view !== "declined" && filter.view !== "waiting" && hiddenWhenDecided(p.id)) return false;
+    switch (filter.view) {
+      case "rec-implement": return p.recommend === "implement";
+      case "rec-dont": return p.recommend === "dont";
+      case "undecided": return !pick;
+      case "paywalled": return p.paywalled === "yes";
+      case "waiting": return isWaiting(p.id);
+      case "declined": return pick === "dont";
+      case "picked": return !!pick;
+    }
+    return true;
+  }
+
+  function renderTally() {
+    var all = Object.keys(proposals), c = { implement: 0, dont: 0, later: 0 }, und = 0;
+    all.forEach(function (id) { var k = picks[id] && picks[id].choice; if (k && c[k] != null) c[k]++; else und++; });
+    var t = $("tally"); t.textContent = "";
+    [["t-go", c.implement, "to implement"], ["t-stop", c.dont, "won't implement"], ["t-later", c.later, "later"], ["", und, "undecided"]].forEach(function (r) {
+      var s = el("span", r[0]); s.appendChild(el("b", "", r[1])); s.appendChild(document.createTextNode(" " + r[2])); t.appendChild(s);
+    });
+  }
+
+  function renderChips() {
+    var box = $("chips"); box.textContent = "";
+    var targets = ["all"]; Object.keys(proposals).forEach(function (id) { var t = proposals[id].target; if (t && targets.indexOf(t) < 0) targets.push(t); });
+    var views = [["all", "All"], ["rec-implement", "Recommended: implement"], ["rec-dont", "Recommended: don't"], ["undecided", "Undecided"], ["picked", "Decided (" + decidedCount() + ")"], ["paywalled", "Paywalled"], ["waiting", "Waiting on Claude Code"], ["declined", "Declined"]];
+    function chip(label, on, fn) { var b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", fn); box.appendChild(b); }
+    views.forEach(function (v) { chip(v[1], filter.view === v[0], function () { filter.view = v[0]; render(); }); });
+    targets.forEach(function (t) { chip(t === "all" ? "Any target" : t, filter.target === t, function () { filter.target = t; render(); }); });
+  }
+
+  function pickRow(p) {
+    var row = el("div", "picks"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + p.title);
+    var cur = picks[p.id] && picks[p.id].choice;
+    if (cur) {
+      var names = { implement: "Implement", dont: "Don't implement", later: "Later" };
+      row.className = "picks decided"; row.setAttribute("aria-label", "Your decision for " + p.title);
+      row.appendChild(el("span", "lblq", "Your decision"));
+      var dv = el("span", "dv dv-" + cur, names[cur] || cur); row.appendChild(dv);
+      var pk = picks[p.id] || {}, ex = pk.exec || "", locked = ex === "building" || ex === "done";
+      if (cur === "implement") {
+        if (ex) {
+          var labels = { requested: "Queued to build", building: "Building now", done: "Built", partial: "Partly built", failed: "Build failed" };
+          row.appendChild(el("span", "tag pay", labels[ex] || ex));
+        }
+        if (ex === "requested") row.appendChild(el("span", "hint", "Queued. Pressing Execute Decision was your approval; I build it without asking again."));
+        if ((ex === "done" || ex === "partial" || ex === "failed") && pk.exec_note) row.appendChild(el("span", "hint", pk.exec_note));
+      }
+      var ch = el("button", "askbtn alt", "Change"); ch.type = "button"; ch.disabled = !canWrite || !db || locked;
+      ch.setAttribute("aria-label", "Change your decision for " + p.title);
+      ch.addEventListener("click", function () { setPick(p.id, null, row); });
+      row.appendChild(ch);
+      return row;
+    }
+    [["implement", "Implement"], ["dont", "Don't implement"], ["later", "Later"]].forEach(function (o) {
+      var b = el("button", "pickbtn", o[1]); b.type = "button"; b.dataset.v = o[0];
+      b.setAttribute("aria-pressed", cur === o[0] ? "true" : "false");
+      b.disabled = !canWrite || !db;
+      b.addEventListener("click", function () { setPick(p.id, cur === o[0] ? null : o[0], row); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  var writing = {};
+  function setExec(id, row) {
+    if (!db || writing[id]) return;
+    writing[id] = true;
+    Array.prototype.forEach.call(row.querySelectorAll("button"), function (b) { b.disabled = true; });
+    var now = new Date().toISOString(), prev = picks[id] || {};
+    db.collection("picks").doc(id).set({ choice: "implement", at: prev.at || now, exec: "requested", exec_at: now }).then(function () { delete writing[id]; }, function () {
+      delete writing[id]; showNotice("Could not queue that build. Try again."); render();
+    });
+  }
+  function setPick(id, choice, row) {
+    if (!db || writing[id]) return;
+    writing[id] = true;
+    Array.prototype.forEach.call(row.querySelectorAll("button"), function (b) { b.disabled = true; });
+    var ref = db.collection("picks").doc(id);
+    var op = choice ? ref.set({ choice: choice, at: new Date().toISOString() }) : ref.delete();
+    op.then(function () { delete writing[id]; }, function (e) {
+      delete writing[id];
+      if (e && e.code === "invalid_argument") { canWrite = false; }
+      showNotice("Your choice was not saved" + (canWrite ? ". Try again." : ": this view can only read. Open the page from your own account to choose."));
+      render();
+    });
+  }
+
+  function card(p) {
+    var pick = picks[p.id] && picks[p.id].choice;
+    var li = el("li"); var a = el("article", "card"); a.dataset.pick = pick || "";
+    var top = el("div", "top");
+    top.appendChild(el("span", "id", p.id));
+    top.appendChild(el("span", "tag", p.target || "other"));
+    top.appendChild(el("span", "tag rec-" + p.recommend, "Recommended: " + (p.recommend === "implement" ? "implement" : "don't")));
+    if (p.effort) top.appendChild(el("span", "tag", "Effort " + p.effort));
+    if (p.paywalled === "yes") top.appendChild(el("span", "tag pay", "Paywalled"));
+    if (p.ready === false) top.appendChild(el("span", "tag pay", "Cost or feasibility unverified"));
+    if (isWaiting(p.id)) top.appendChild(el("span", "tag pay", "Waiting on Claude Code"));
+    if (p.moved_from) top.appendChild(el("span", "tag", "Moved from " + p.moved_from));
+    if (p.depth_note && p.depth_note !== "full article") top.appendChild(el("span", "tag", "Read: " + p.depth_note));
+    a.appendChild(top);
+    a.appendChild(el("h2", "", p.title));
+    var d = el("p"); d.appendChild(el("span", "lbl", "What it does")); d.appendChild(document.createTextNode(p.what_it_does || "")); a.appendChild(d);
+    var im = el("p"); im.appendChild(el("span", "lbl", "What it improves")); im.appendChild(document.createTextNode(p.improves || "")); a.appendChild(im);
+    var w = el("p"); w.appendChild(el("span", "lbl", "Why " + (p.recommend === "implement" ? "implement" : "not")));
+    w.appendChild(document.createTextNode(p.why || "")); a.appendChild(w);
+
+    if (p.costs_limits) { var cl = el("p"); cl.appendChild(el("span", "lbl", "Cost and limits")); cl.appendChild(document.createTextNode(p.costs_limits)); a.appendChild(cl); }
+    if (p.acceptance_check) { var ac = el("p"); ac.appendChild(el("span", "lbl", "How we'll know it works")); ac.appendChild(document.createTextNode(p.acceptance_check)); a.appendChild(ac); }
+    var ov = p.overlap || {};
+    var dt = el("details"); dt.appendChild(el("summary", "", "Already have it? " + (ov.status || "unchecked")));
+    dt.appendChild(el("p", "", ov.evidence || "No evidence recorded.")); a.appendChild(dt);
+
+    if (p.paywalled === "yes" && p.clean_room) {
+      var cr = el("details"); cr.appendChild(el("summary", "", "Clean-room plan (build our own, no copying)"));
+      cr.appendChild(el("p", "", p.clean_room)); a.appendChild(cr);
+    }
+    if (p.risks) { var rk = el("details"); rk.appendChild(el("summary", "", "Risks and conflicts")); rk.appendChild(el("p", "", p.risks)); a.appendChild(rk); }
+
+    var src = el("details"); src.appendChild(el("summary", "", "Sources (" + ((p.sources || []).length) + ")"));
+    var ul = el("ul");
+    (p.sources || []).forEach(function (s) {
+      var li2 = el("li"); var label = (s.newsletter || "") + (s.item ? ": " + s.item : "") + ((s.ids && s.ids.length) ? " [" + s.ids.join(", ") + "]" : "");
+      var u = safeUrl(s.url);
+      if (u) { var l = el("a", "", label || u); l.href = u; l.target = "_blank"; l.rel = "noopener noreferrer"; li2.appendChild(l); }
+      else li2.appendChild(document.createTextNode(label));
+      ul.appendChild(li2);
+    });
+    src.appendChild(ul); a.appendChild(src);
+    a.appendChild(pickRow(p));
+    a.appendChild(threadPanel(p));
+    li.appendChild(a); return li;
+  }
+
+  /* ---- Worth a look: tools, skills and commands found in the newsletters ---- */
+  var section = "build", finds = {}, findpicks = {}, fview = "all", fwriting = {};
+  var FNAMES = { "try": "Try it", skip: "Skip", later: "Later", own: "Build our own" };
+  var OWN_TEXT = { spec: "Writing a clean-room spec", building: "Building our version", built: "Built", failed: "Build failed" };
+  function ownOpen(k) { return !!k && k.choice === "own" && k.own_status !== "built"; }
+  function renderSections() {
+    var box = $("sections"); box.textContent = "";
+    var nf = Object.keys(finds).length;
+    [["build", "Build ideas"], ["finds", "Worth a look" + (nf ? " (" + nf + ")" : "")], ["inbox", "Inbox (" + ibQueue().length + ")"]].forEach(function (s) {
+      var b = el("button", "chip", s[1]); b.type = "button"; b.setAttribute("aria-pressed", section === s[0] ? "true" : "false");
+      b.addEventListener("click", function () { section = s[0]; render(); }); box.appendChild(b);
+    });
+  }
+  var BTN_HINT = { "try": "Read-only review. Nothing is installed or run.", skip: "Hide it. You can bring it back from Skipped.", later: "Keep it, decide another day.", own: "Starts a build now: spec from public pages, then our own version. No install, no spend." };
+  function findHidden(id) { var k = findpicks[id] || {}; return k.choice === "skip" || (k.choice === "try" && !!k.result) || (k.choice === "own" && k.own_status === "built"); }
+  function findVisible(f) {
+    var pick = findpicks[f.id] && findpicks[f.id].choice;
+    if (fview === "decided") return findHidden(f.id);
+    if (fview === "undecided") return !pick;
+    if (fview === "free") return !!(f.cost && f.cost.model === "free") && !findHidden(f.id);
+    if (fview === "own") return ownOpen(findpicks[f.id]);
+    if (fview === "try") return pick === "try";
+    if (fview === "skip") return pick === "skip";
+    return !findHidden(f.id);
+  }
+  function setFindPick(id, choice, row) {
+    if (!db || fwriting[id]) return; fwriting[id] = true;
+    Array.prototype.forEach.call(row.querySelectorAll("button"), function (b) { b.disabled = true; });
+    var ref = db.collection("findpicks").doc(id);
+    var now = new Date().toISOString();
+    var prev = findpicks[id] ? JSON.parse(JSON.stringify(findpicks[id])) : null;
+    (choice === "own" ? ref.set({ choice: "own", at: now, exec: "requested", exec_at: now }) : choice ? ref.set({ choice: choice, at: now }) : ref.delete()).then(function () { delete fwriting[id]; if (choice) showUndo(id, choice, prev); }, function () {
+      delete fwriting[id]; showNotice("Your choice was not saved. Try again."); render();
+    });
+  }
+  function findCard(f) {
+    var fp = findpicks[f.id] || {}, pick = fp.choice;
+    var li = el("li"), a = el("article", "card"); a.dataset.pick = pick === "try" ? "implement" : pick === "skip" ? "dont" : pick === "later" ? "later" : pick === "own" ? "own" : "";
+    var top = el("div", "top");
+    top.appendChild(el("span", "id", f.id)); top.appendChild(el("span", "tag", f.kind || "tool"));
+    var cm = (f.cost && f.cost.model) || "unknown";
+    top.appendChild(el("span", "tag " + (cm === "free" ? "rec-implement" : "pay"), cm === "free" ? "Free" : cm === "unknown" ? "Cost unknown" : cm === "paid" ? "Paid" : "Freemium"));
+    var ah = f.already_have || {};
+    if (ah.status && ah.status !== "none") top.appendChild(el("span", "tag", ah.status === "installed" ? "Already installed" : "Partly have it"));
+    if (f.depth_note && f.depth_note !== "full page") top.appendChild(el("span", "tag", "Read: " + f.depth_note));
+    a.appendChild(top); a.appendChild(el("h2", "", f.title));
+    var ahv = f.already_have || {}, vparts = [cm === "free" ? "Free" : cm === "unknown" ? "Cost unknown" : cm === "paid" ? "Paid" : "Freemium", ahv.status === "installed" ? "already installed" : ahv.status && ahv.status !== "none" ? "partly have it" : "we don't have it"];
+    a.appendChild(el("p", "verdict", vparts.join(" \u00b7 ")));
+    var dbox = el("details", "moredet"); dbox.appendChild(el("summary", "", "More details"));
+    function line(lbl, txt) { if (!txt) return; var p = el("p"); p.appendChild(el("span", "lbl", lbl)); p.appendChild(document.createTextNode(txt)); a.appendChild(p); }
+    function det(sum, txt) { if (!txt) return; var d = el("details"); d.appendChild(el("summary", "", sum)); d.appendChild(el("p", "", txt)); dbox.appendChild(d); }
+    line("What it is", f.what_it_is); line("Why for you", f.why_for_you); line("What we found when we tried it", fp.result);
+    det("Cost: " + cm, ((f.cost && f.cost.evidence) || "") + (f.license ? " License: " + f.license : ""));
+    det("Do we already have it? " + (ah.status || "unchecked"), ah.evidence);
+    det("How we would try it (not run)", f.try_it); det("Risk", f.risk);
+    var s = f.source || {}, u = safeUrl(s.url);
+    if (s.newsletter || u) {
+      var d2 = el("details"); d2.appendChild(el("summary", "", "Source")); var p2 = el("p"); var lab = (s.newsletter || "") + (s.item ? ": " + s.item : "");
+      if (u) { var l = el("a", "", lab || u); l.href = u; l.target = "_blank"; l.rel = "noopener noreferrer"; p2.appendChild(l); } else p2.appendChild(document.createTextNode(lab));
+      d2.appendChild(p2); dbox.appendChild(d2);
+    }
+    var row = el("div", "picks"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + f.title);
+    if (pick) {
+      row.className = "picks decided"; row.appendChild(el("span", "lblq", "Your decision"));
+      row.appendChild(el("span", "dv dv-" + (pick === "try" ? "implement" : pick === "skip" ? "dont" : pick === "own" ? "own" : "later"), FNAMES[pick] || pick));
+      var ownLock = pick === "own" && (fp.own_status === "building" || fp.own_status === "built");
+      var ch = el("button", "askbtn alt", "Change"); ch.type = "button"; ch.disabled = !canWrite || !db || ownLock;
+      ch.addEventListener("click", function () { setFindPick(f.id, null, row); }); row.appendChild(ch);
+      if (pick === "skip" || pick === "later") {
+        var rv = el("div", "redecide"); rv.setAttribute("role", "group"); rv.setAttribute("aria-label", "Decide again for " + f.title);
+        rv.appendChild(el("span", "lblq", "Decide again"));
+        [["try", "Try it"], [pick === "skip" ? "later" : "skip", pick === "skip" ? "Later" : "Skip"], ["own", "Build our own"]].forEach(function (o) {
+          var b = el("button", "pickbtn", o[1]); b.type = "button"; b.dataset.v = o[0] === "try" ? "implement" : o[0] === "skip" ? "dont" : o[0]; b.disabled = !canWrite || !db;
+          b.addEventListener("click", function () { setFindPick(f.id, o[0], rv); }); rv.appendChild(b);
+        });
+        row.appendChild(rv);
+      }
+      if (pick === "own") {
+        row.appendChild(el("span", "hint", OWN_TEXT[fp.own_status] || "Queued. A Claude session writes a spec from public information first, then builds our own version."));
+        if (fp.own_proposal) row.appendChild(el("span", "hint", "Tracked as " + fp.own_proposal + " in Build ideas"));
+        if (fp.own_note) row.appendChild(el("span", "hint", fp.own_note));
+        if (fp.own_spec) { var od = el("details", "owndet"); od.appendChild(el("summary", "", "The spec we are building from")); od.appendChild(el("p", "", fp.own_spec)); row.appendChild(od); }
+      }
+      if (pick === "try" && !fp.result) row.appendChild(el("span", "hint", fp.exec === "reviewing" ? "Reviewing now. The result appears here." : fp.exec === "requested" ? "Queued for review. The result appears here." : "Press Execute Decision at the top to start the review. Nothing is installed."));
+    } else {
+      [["try", "Try it"], ["skip", "Skip"], ["later", "Later"], ["own", "Build our own"]].forEach(function (o) {
+        var b = el("button", "pickbtn", o[1]); b.type = "button"; b.dataset.v = o[0] === "try" ? "implement" : o[0] === "skip" ? "dont" : o[0]; b.disabled = !canWrite || !db;
+        b.addEventListener("click", function () { setFindPick(f.id, o[0], row); }); row.appendChild(b);
+      });
+    }
+    a.appendChild(row);
+    if (!pick) {
+      var bh = el("p", "btnhint"); bh.setAttribute("aria-live", "polite"); a.appendChild(bh);
+      Array.prototype.forEach.call(row.querySelectorAll("button"), function (b) {
+        var t = BTN_HINT[b.dataset.v === "implement" ? "try" : b.dataset.v === "dont" ? "skip" : b.dataset.v]; b.title = t;
+        var on = function () { bh.textContent = t; }, off = function () { bh.textContent = ""; };
+        b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("mouseleave", off); b.addEventListener("blur", off);
+      });
+    }
+    if (dbox.children.length > 1) a.appendChild(dbox);
+    li.appendChild(a); return li;
+  }
+  function pendingFinds() { return Object.keys(findpicks).filter(function (id) { var k = findpicks[id]; return k && k.choice === "try" && !k.exec && !k.result; }); }
+  function renderFindExec() {
+    var b = $("execAll"), m = $("execMsg"); $("dontAll").hidden = true;
+    var pend = pendingFinds().length, q = Object.keys(findpicks).filter(function (id) { var x = findpicks[id]; return x && x.choice !== "own" && !x.result && (x.exec === "requested" || x.exec === "reviewing"); }).length;
+    b.textContent = pend ? "Execute Decision (" + pend + ")" : "Execute Decision";
+    b.disabled = !db || !canWrite || !pend || !!fwriting.__all;
+    m.textContent = q ? q + " being reviewed. Each result appears on its card." : (pend ? "" : "Pick Try it on a tool first.");
+  }
+  function execFinds() {
+    if (!db || fwriting.__all) return;
+    var ids = pendingFinds(); if (!ids.length) return;
+    fwriting.__all = true; renderFindExec();
+    var now = new Date().toISOString();
+    Promise.all(ids.map(function (id) {
+      var prev = findpicks[id] || {};
+      return db.collection("findpicks").doc(id).set({ choice: "try", at: prev.at || now, exec: "requested", exec_at: now });
+    })).then(function () { delete fwriting.__all; renderFindExec(); }, function () {
+      delete fwriting.__all; showNotice("Some reviews could not be queued. Press Execute Decision again."); renderFindExec();
+    });
+  }
+  function renderFinds() {
+    var all = Object.keys(finds), c = { "try": 0, skip: 0, later: 0, own: 0 }, und = 0;
+    all.forEach(function (id) { var k = findpicks[id] && findpicks[id].choice; if (k && c[k] != null) c[k]++; else und++; });
+    var t = $("tally"); t.textContent = "";
+    [["t-go", c["try"], "to try"], ["t-stop", c.skip, "skipped"], ["t-later", c.later, "later"], ["", und, "undecided"]].concat(c.own ? [["", c.own, "build our own"]] : []).forEach(function (r) {
+      var s = el("span", r[0]); s.appendChild(el("b", "", r[1])); s.appendChild(document.createTextNode(" " + r[2])); t.appendChild(s);
+    });
+    var box = $("chips"); box.textContent = "";
+    var nOwn = all.filter(function (id) { return ownOpen(findpicks[id]); }).length;
+    [["all", "All"], ["undecided", "Undecided"], ["free", "Free only"], ["try", "To try"], ["skip", "Skipped"]].concat(nOwn ? [["own", "Building our own (" + nOwn + ")"]] : []).concat([["decided", "Decided (" + all.filter(findHidden).length + ")"]]).forEach(function (v) {
+      var b = el("button", "chip", v[1]); b.type = "button"; b.setAttribute("aria-pressed", fview === v[0] ? "true" : "false");
+      b.addEventListener("click", function () { fview = v[0]; render(); }); box.appendChild(b);
+    });
+    $("execRow").hidden = false; renderFindExec();
+    var list = $("list"); list.textContent = "";
+    var items = all.map(function (k) { return finds[k]; }).filter(findVisible).sort(function (a, b) { return rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
+    items.forEach(function (f) { list.appendChild(findCard(f)); });
+    var e = $("empty");
+    if (!all.length) { e.hidden = false; e.textContent = "Nothing here yet. The daily check adds tools, skills and commands worth a look from your newsletters."; }
+    else if (!items.length) { e.hidden = false; e.textContent = "Nothing matches this filter."; }
+    else e.hidden = true;
+  }
+
+  /* ---- Inbox: undecided build ideas and finds, one at a time ---- */
+  var ibFront = [], ibSkipped = [], ibPending = {}, ibStack = [], ibDone = 0, ibFocus = false, ibLegendOn = false;
+  var IB_BUILD = { implement: "Implement", dont: "Don't implement", later: "Later" };
+  function ibKey(kind, id) { return kind + ":" + id; }
+  /* a decision made here counts at once; ibPending holds it until the saved picks catch up */
+  function ibUndecided(kind, id) {
+    var pend = ibPending[ibKey(kind, id)];
+    if (pend === "decided") return false;
+    if (pend === "undone") return true;
+    var x = (kind === "p" ? picks : findpicks)[id];
+    return !(x && x.choice);
+  }
+  function ibSync() {
+    Object.keys(ibPending).forEach(function (k) {
+      var kind = k.charAt(0), id = k.slice(2), x = (kind === "p" ? picks : findpicks)[id], has = !!(x && x.choice);
+      if ((ibPending[k] === "decided" && has) || (ibPending[k] === "undone" && !has)) delete ibPending[k];
+    });
+  }
+  function ibQueue() {
+    var base = Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(function (p) { return ibUndecided("p", p.id); })
+      .sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); })
+      .map(function (p) { return { kind: "p", id: p.id, data: p }; })
+      .concat(Object.keys(finds).map(function (k) { return finds[k]; }).filter(function (f) { return ibUndecided("f", f.id); })
+        .sort(function (a, b) { return rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); })
+        .map(function (f) { return { kind: "f", id: f.id, data: f }; }));
+    var by = {}; base.forEach(function (it) { by[ibKey(it.kind, it.id)] = it; });
+    var front = [], end = [], mid = [];
+    ibFront.forEach(function (k) { if (by[k]) front.push(by[k]); });
+    ibSkipped.forEach(function (k) { if (by[k]) end.push(by[k]); });
+    base.forEach(function (it) { var k = ibKey(it.kind, it.id); if (ibFront.indexOf(k) < 0 && ibSkipped.indexOf(k) < 0) mid.push(it); });
+    return front.concat(mid, end);
+  }
+  function ibSay(msg) { var n = $("ibLive"); if (n) n.textContent = msg; }
+  function ibNot(arr, k) { return arr.filter(function (x) { return x !== k; }); }
+
+  function ibDecide(choice) {
+    var it = ibQueue()[0]; if (!it || !db || !canWrite) return;
+    var isF = it.kind === "f", k = ibKey(it.kind, it.id); if (ibPending[k]) return;
+    if (choice === "own" && !isF) return;
+    var val = isF ? { implement: "try", dont: "skip", later: "later", own: "own" }[choice] : choice, coll = isF ? "findpicks" : "picks";
+    var entry = { k: k, kind: it.kind, id: it.id, coll: coll, name: (isF ? FNAMES : IB_BUILD)[val] };
+    ibPending[k] = "decided"; ibFront = ibNot(ibFront, k); ibSkipped = ibNot(ibSkipped, k);
+    ibStack.push(entry); if (ibStack.length > 10) ibStack.shift(); ibDone++;
+    var nowIso = new Date().toISOString();
+    db.collection(coll).doc(it.id).set(val === "own" ? { choice: "own", at: nowIso, exec: "requested", exec_at: nowIso } : { choice: val, at: nowIso }).then(null, function (e) {
+      delete ibPending[k]; ibStack = ibNot(ibStack, entry); ibDone = Math.max(0, ibDone - 1);
+      if (e && e.code === "invalid_argument") canWrite = false;
+      showNotice("Your choice was not saved" + (canWrite ? ". Try again." : ": this view can only read. Open the page from your own account to choose."));
+      render();
+    });
+    ibSay("Decided " + entry.name + " for " + it.id + ". " + ibQueue().length + " left.");
+    ibFocus = true; render();
+  }
+  function ibUndo() {
+    if (!db || !canWrite || !ibStack.length) return;
+    var e = ibStack.pop(), k = e.k;
+    ibPending[k] = "undone"; ibDone = Math.max(0, ibDone - 1); ibSkipped = ibNot(ibSkipped, k); ibFront = [k].concat(ibNot(ibFront, k));
+    db.collection(e.coll).doc(e.id).delete().then(null, function () {
+      delete ibPending[k]; ibStack.push(e); ibDone++;
+      showNotice("Could not undo that choice. Try again."); render();
+    });
+    ibSay("Undid " + e.name + " for " + e.id + ". " + ibQueue().length + " left.");
+    ibFocus = true; render();
+  }
+  function ibSkip() {
+    var q = ibQueue(); if (!q.length) return;
+    var k = ibKey(q[0].kind, q[0].id);
+    if (q.length < 2) { ibSay(q[0].id + " is the only item left."); return; }
+    ibFront = ibNot(ibFront, k); ibSkipped = ibNot(ibSkipped, k).concat([k]);
+    ibSay("Skipped " + q[0].id + " for now. " + q.length + " left.");
+    ibFocus = true; render();
+  }
+  function ibToggleLegend() {
+    ibLegendOn = !ibLegendOn; $("ibLegend").hidden = !ibLegendOn; $("ibKeys").setAttribute("aria-expanded", ibLegendOn ? "true" : "false");
+  }
+  function ibToggle() {
+    var on = section === "inbox";
+    $("inbox").hidden = !on; $("list").hidden = on;
+    if (on) { $("empty").hidden = true; $("execRow").hidden = true; $("chips").textContent = ""; $("tally").textContent = ""; $("list").textContent = ""; }
+  }
+  function ibKbd(k) { var n = el("kbd", "", k); n.setAttribute("aria-hidden", "true"); return n; }
+  function ibButton(cls, label, key, fn) {
+    var b = el("button", cls); b.type = "button"; b.setAttribute("aria-keyshortcuts", key);
+    b.appendChild(document.createTextNode(label)); b.appendChild(ibKbd(key)); b.addEventListener("click", fn); return b;
+  }
+  function ibBuild() {
+    var root = $("inbox"); if (!root || root.firstChild) return;
+    var top = el("div", "ibtop");
+    top.appendChild(el("span", "ibprog")).id = "ibProg";
+    var bx = el("button", "askbtn ibbtn", ""); bx.type = "button"; bx.id = "ibExec"; bx.hidden = true; bx.addEventListener("click", function () { bx.disabled = true; execAll(); });
+    var bt = el("button", "askbtn alt ibbtn", ""); bt.type = "button"; bt.id = "ibTools"; bt.hidden = true; bt.addEventListener("click", function () { bt.disabled = true; execFinds(); });
+    var bk = ibButton("askbtn alt ibbtn", "Keys", "?", ibToggleLegend); bk.id = "ibKeys"; bk.setAttribute("aria-expanded", "false"); bk.setAttribute("aria-controls", "ibLegend");
+    top.appendChild(bx); top.appendChild(bt); top.appendChild(bk); root.appendChild(top);
+    var lg = el("div", "iblegend"); lg.id = "ibLegend"; lg.hidden = true; var ul = el("ul");
+    [["I", "Implement (Try it for a tool)"], ["D", "Don't implement (Skip for a tool)"], ["L", "Later"], ["B", "Build our own (tools only)"], ["S", "Skip for now, no change saved"], ["U", "Undo the last decision"], ["?", "Show or hide this list"]].forEach(function (r) {
+      var li = el("li"); li.appendChild(ibKbd(r[0])); li.appendChild(document.createTextNode(r[1])); ul.appendChild(li);
+    });
+    lg.appendChild(ul); root.appendChild(lg);
+    var live = el("div", "sr"); live.id = "ibLive"; live.setAttribute("aria-live", "polite"); live.setAttribute("aria-atomic", "true"); root.appendChild(live);
+    var reg = el("div"); reg.id = "ibRegion"; reg.setAttribute("role", "region"); reg.setAttribute("aria-label", "Decision inbox"); reg.tabIndex = -1; root.appendChild(reg);
+    document.addEventListener("keydown", function (e) {
+      if (section !== "inbox" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      var t = e.target; if (t && t.closest && t.closest("textarea, input, select, summary")) return;
+      if (t && t.isContentEditable) return;
+      var k = String(e.key || ""), lk = k.toLowerCase();
+      if (k === "?") ibToggleLegend();
+      else if (lk === "i") ibDecide("implement");
+      else if (lk === "d") ibDecide("dont");
+      else if (lk === "l") ibDecide("later");
+      else if (lk === "b") ibDecide("own");
+      else if (lk === "s") ibSkip();
+      else if (lk === "u") ibUndo();
+      else return;
+      e.preventDefault();
+    });
+  }
+  function ibReason(it) {
+    var d = el("div", "ibreason"), head, body;
+    if (it.kind === "p") {
+      var imp = it.data.recommend === "implement";
+      d.className += imp ? " go" : " stop"; head = "Recommended: " + (imp ? "implement" : "don't"); body = it.data.why || "";
+    } else { d.className += " find"; head = "Why for you"; body = it.data.why_for_you || ""; }
+    d.appendChild(el("strong", "", head)); d.appendChild(document.createTextNode(body)); return d;
+  }
+  function ibActions(it) {
+    var isF = it.kind === "f", row = el("div", "picks ibactions"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + it.data.title);
+    var defs = isF ? [["implement", "Try it", "I"], ["dont", "Skip", "D"], ["later", "Later", "L"]] : [["implement", "Implement", "I"], ["dont", "Don't implement", "D"], ["later", "Later", "L"]];
+    defs.forEach(function (d) {
+      var b = ibButton("pickbtn ibbtn", d[1], d[2], function () { ibDecide(d[0]); }); b.dataset.v = d[0]; b.disabled = !canWrite || !db; row.appendChild(b);
+    });
+    if (isF) { var ob = ibButton("pickbtn ibbtn", "Build our own", "B", function () { ibDecide("own"); }); ob.dataset.v = "own"; ob.disabled = !canWrite || !db; row.appendChild(ob); }
+    row.appendChild(ibButton("askbtn alt ibbtn", "Skip for now", "S", ibSkip));
+    var u = ibButton("askbtn alt ibbtn", "Undo", "U", ibUndo); u.disabled = !ibStack.length || !db || !canWrite; row.appendChild(u);
+    return row;
+  }
+  function renderInbox() {
+    ibBuild();
+    if (typingNow()) { dirty = true; return; }
+    var q = ibQueue(), box = $("ibRegion"), np = pendingExec().length, nf = pendingFinds().length;
+    $("ibProg").textContent = q.length ? (ibDone + 1) + " of " + (q.length + ibDone) : "";
+    var bx = $("ibExec"), bt = $("ibTools");
+    bx.hidden = !np; bx.textContent = "Execute " + np + " approved"; bx.disabled = !db || !canWrite || !!writing.__all;
+    bt.hidden = !nf; bt.textContent = "Queue " + nf + " tools to try"; bt.disabled = !db || !canWrite || !!fwriting.__all;
+    box.textContent = "";
+    if (!q.length) { box.appendChild(el("p", "ibempty", "Inbox zero. Nothing is waiting for a decision.")); }
+    else {
+      var it = q[0], ul = el("ul", "list"), li = it.kind === "p" ? card(it.data) : findCard(it.data), a = li.firstChild, kids = a.children;
+      for (var i = 0; i < kids.length; i++) {
+        if (/(^| )picks( |$)/.test(kids[i].className)) { a.replaceChild(ibActions(it), kids[i]); break; }
+      }
+      box.appendChild(ibReason(it)); ul.appendChild(li); box.appendChild(ul);
+    }
+    if (ibFocus) { ibFocus = false; box.focus(); }
+  }
+
+  /* ---- per-card discussion threads ---- */
+  var RULES = "You are helping the user decide whether to build one feature idea for their Claude, Codex and project workflow. Answer only from the idea card below and general knowledge, and say so when a detail is not on the card. You cannot open their files or browse the web, so for questions about their actual code or setup tell them to tick 'Have Claude Code check the code' and ask again. Be brief: at most 120 words unless they ask for more. Do not use em dashes. Never claim anything has been built or changed.";
+  var ROLE_LABEL = { user: "You", assistant: "Claude (this page)", code: "Claude Code" };
+
+  function isWaiting(id) {
+    var t = threads[id]; if (!t || !t.needs_code || !t.messages || !t.messages.length) return false;
+    return t.messages[t.messages.length - 1].role === "user";
+  }
+  function cardText(p) {
+    var ov = p.overlap || {}, s = (p.sources || []).map(function (x) { return (x.newsletter || "") + ": " + (x.item || "") + " " + (x.url || ""); }).join("; ");
+    return ["Title: " + p.title, "Target: " + p.target + "; effort " + (p.effort || "?") + "; recommended: " + p.recommend, "What it does: " + (p.what_it_does || ""), "What it improves: " + (p.improves || ""), "Why: " + (p.why || ""),
+      "Already have it? " + (ov.status || "unchecked") + ". Evidence: " + (ov.evidence || "none"), "Cost and limits: " + (p.costs_limits || "not recorded"), "Acceptance check: " + (p.acceptance_check || "not recorded"),
+      "Paywalled: " + (p.paywalled || "unknown") + (p.clean_room ? ". Clean-room plan: " + p.clean_room : ""), "Risks: " + (p.risks || "none recorded"), "Read depth: " + (p.depth_note || "unknown"), "Sources: " + s].join("\n").slice(0, 12000);
+  }
+
+  function buildPanel(id) {
+    var root = el("details", "thread");
+    var sum = el("summary"); root.appendChild(sum);
+    var msgs = el("div", "msgs"); msgs.setAttribute("aria-live", "polite"); root.appendChild(msgs);
+    var ta = el("textarea"); ta.id = "q-" + id; ta.setAttribute("aria-label", "Your question about " + id); ta.placeholder = "Ask about this idea only. Your list and picks are not affected."; root.appendChild(ta);
+    var row = el("div", "trow"); root.appendChild(row);
+    var ask = el("button", "askbtn", "Ask"); ask.type = "button"; row.appendChild(ask);
+    var stop = el("button", "askbtn alt", "Stop"); stop.type = "button"; stop.hidden = true; row.appendChild(stop);
+    var lab = el("label"); var chk = el("input"); chk.type = "checkbox"; chk.id = "c-" + id; lab.appendChild(chk); lab.appendChild(document.createTextNode("Have Claude Code check the code and answer here")); row.appendChild(lab);
+    var st = el("div", "tstatus"); st.setAttribute("role", "status"); root.appendChild(st);
+    var pn = { root: root, sum: sum, msgs: msgs, ta: ta, ask: ask, stop: stop, chk: chk, st: st, id: id, ctl: null, p: null };
+    ask.addEventListener("click", function () { sendThread(pn); });
+    stop.addEventListener("click", function () { if (pn.ctl) pn.ctl.abort(); });
+    ta.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); sendThread(pn); } });
+    return pn;
+  }
+
+  function updatePanel(pn) {
+    var t = threads[pn.id] || { messages: [] }, n = (t.messages || []).length;
+    pn.sum.textContent = "";
+    pn.sum.appendChild(document.createTextNode("Discuss this idea" + (n ? " (" + n + ")" : "")));
+    if (isWaiting(pn.id)) pn.sum.appendChild(el("span", "badge", "Waiting on Claude Code"));
+    pn.msgs.textContent = "";
+    (t.messages || []).forEach(function (m) {
+      var d = el("div", "msg " + (ROLE_LABEL[m.role] ? m.role : "assistant")); d.appendChild(el("span", "who", ROLE_LABEL[m.role] || "Claude")); d.appendChild(document.createTextNode(m.content || "")); pn.msgs.appendChild(d);
+    });
+    var s = streaming[pn.id];
+    if (s) { var d2 = el("div", "msg assistant"); d2.appendChild(el("span", "who", ROLE_LABEL.assistant)); d2.appendChild(document.createTextNode(s.text || "Thinking...")); pn.msgs.appendChild(d2); }
+    if (isWaiting(pn.id)) pn.st.textContent = "Waiting for Claude Code. In your Claude Code session say: answer my open questions.";
+    pn.ask.disabled = !db || !canWrite || !!s;
+    pn.stop.hidden = !s;
+  }
+
+  function threadPanel(p) {
+    var pn = panels[p.id];
+    if (!pn) { pn = panels[p.id] = buildPanel(p.id); updatePanel(pn); }
+    pn.p = p;
+    return pn.root;
+  }
+
+  function saveThread(pn) {
+    var id = pn.id, snapshot = JSON.parse(JSON.stringify(threads[id]));
+    saving[id] = (saving[id] || Promise.resolve()).then(function () { return db.collection("threads").doc(id).set(snapshot); }).catch(function () {
+      pn.st.textContent = "This thread was not saved. Reload and try again.";
+    });
+    return saving[id];
+  }
+
+  function sendThread(pn) {
+    var q = pn.ta.value.trim(); if (!q || !db || !canWrite || streaming[pn.id]) return;
+    var id = pn.id, t = threads[id] || { messages: [], needs_code: false };
+    var needsCode = pn.chk.checked;
+    t = { messages: (t.messages || []).concat([{ role: "user", content: q, at: new Date().toISOString() }]), needs_code: needsCode, updated: new Date().toISOString() };
+    threads[id] = t; pn.ta.value = ""; pn.chk.checked = false; pn.st.textContent = "";
+    saveThread(pn);
+    if (needsCode) { updatePanel(pn); render(); return; }
+    if (!sampleFn) { pn.st.textContent = "Claude on this page is not available here. Tick 'Have Claude Code check the code' and ask again."; updatePanel(pn); return; }
+    var hist = t.messages.slice(-20).map(function (m) { return { role: m.role === "user" ? "user" : "assistant", content: (m.role === "code" ? "[Claude Code] " : "") + m.content }; });
+    var input = [{ role: "user", content: RULES + "\n\nTHE IDEA CARD (the only facts you have):\n" + cardText(pn.p || proposals[id] || { title: id }) + "\n\nThe conversation follows." }].concat(hist);
+    var ctl = new AbortController(); pn.ctl = ctl; streaming[id] = { text: "" }; updatePanel(pn);
+    sampleFn(input, { cache: false, signal: ctl.signal, onText: function (u) { streaming[id].text = u.text; updatePanel(pn); } }).then(function (r) {
+      return r.text + (r.truncated ? "\n\n(Cut short. Ask for less at a time.)" : "");
+    }, function (e) {
+      if (e && e.code === "cancelled") return (e.text || "") ? e.text + "\n\n(Stopped.)" : null;
+      var msg = e && e.code === "not_granted" ? "Claude on this page was not allowed. Tick 'Have Claude Code check the code' to use Claude Code instead." : e && e.code === "rate_limited" ? "Too many questions too fast, or your usage limit is reached. Try again later." : "Claude did not answer (" + ((e && e.code) || "error") + ").";
+      pn.st.textContent = msg; return (e && e.text) ? e.text + "\n\n(Interrupted.)" : null;
+    }).then(function (answer) {
+      delete streaming[id]; pn.ctl = null;
+      if (answer) { var cur = threads[id]; threads[id] = { messages: cur.messages.concat([{ role: "assistant", content: answer, at: new Date().toISOString() }]), needs_code: false, updated: new Date().toISOString() }; saveThread(pn); }
+      updatePanel(pn); settle();
+    });
+  }
+
+  function typingNow() {
+    if (Object.keys(streaming).length) return true;
+    var a = document.activeElement; return !!(a && a.closest && a.closest("details.thread") && (a.tagName === "TEXTAREA" || a.tagName === "INPUT"));
+  }
+  function settle() { if (dirty && !typingNow()) { dirty = false; render(); } }
+  document.addEventListener("focusout", function () { setTimeout(settle, 0); });
+
+  var undoTimer = null;
+  function showUndo(id, choice, prev) {
+    var n = $("notice"); n.textContent = ""; clearTimeout(undoTimer);
+    var d = el("p", "note", (choice === "own" ? "Queued " + id + " to build our own." : "Saved " + FNAMES[choice] + " for " + id + ".") + " ");
+    d.setAttribute("role", "status");
+    var u = el("button", "askbtn alt", "Undo"); u.type = "button";
+    u.addEventListener("click", function () {
+      clearTimeout(undoTimer); var cur = findpicks[id] || {};
+      if (choice === "own" && cur.exec && cur.exec !== "requested") { showNotice("Too late to undo: the build for " + id + " has started."); return; }
+      var ref = db.collection("findpicks").doc(id);
+      (prev ? ref.set(prev) : ref.delete()).then(function () { showNotice(""); }, function () { showNotice("Could not undo that choice. Try again."); });
+    });
+    d.appendChild(u); n.appendChild(d);
+    undoTimer = setTimeout(function () { if (n.contains(d)) showNotice(""); }, 10000);
+  }
+  function showNotice(msg) {
+    var n = $("notice"); n.textContent = "";
+    if (msg) { var d = el("p", "note", msg); d.setAttribute("role", "status"); n.appendChild(d); }
+  }
+
+  function render() {
+    renderSections();
+    ibSync(); ibToggle();
+    if (section === "inbox") { renderInbox(); return; }
+    if (section === "finds") { renderFinds(); return; }
+    $("execRow").hidden = false; $("dontAll").hidden = false;
+    renderTally(); renderChips(); renderExec();
+    if (typingNow()) { dirty = true; return; }
+    var list = $("list"); list.textContent = "";
+    var items = Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(visible).sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
+    items.forEach(function (p) { list.appendChild(card(p)); });
+    var e = $("empty");
+    if (!dbReady) { e.hidden = false; return; }
+    if (!Object.keys(proposals).length && loaded) { e.hidden = false; e.textContent = "No proposals yet. Claude adds them after each newsletter sweep."; }
+    else if (!items.length) { e.hidden = false; e.textContent = "Nothing matches these filters. If everything is decided you are caught up; decided cards are under Decided."; }
+    else e.hidden = true;
+  }
+
+  function pendingExec() { return Object.keys(picks).filter(function (id) { var k = picks[id]; return k && k.choice === "implement" && !k.exec; }); }
+  function renderExec() {
+    var b = $("execAll"), m = $("execMsg"); if (!b) return;
+    var pend = pendingExec().length, queued = Object.keys(picks).filter(function (id) { return picks[id] && picks[id].exec === "requested"; }).length;
+    b.textContent = pend ? "Execute Decision (" + pend + ")" : "Execute Decision";
+    b.disabled = !db || !canWrite || !pend || !!writing.__all;
+    m.textContent = queued ? queued + " queued. No second confirmation needed; they build as soon as a Claude Code session is open." : (pend ? "" : "Pick Implement on a card first.");
+    var d = $("dontAll"), nd = declineCandidates().length;
+    d.textContent = nd ? "Don't implement the rest (" + nd + ")" : "Don't implement the rest";
+    d.title = "Marks every undecided card that Claude does not recommend as Don't implement, and hides it from the main list.";
+    d.disabled = !db || !canWrite || !nd || !!writing.__dont;
+  }
+  function declineCandidates() { return Object.keys(proposals).filter(function (id) { return proposals[id].recommend !== "implement" && !(picks[id] && picks[id].choice); }); }
+  function dontAll() {
+    if (!db || writing.__dont) return;
+    var ids = declineCandidates(); if (!ids.length) return;
+    writing.__dont = true; renderExec();
+    var now = new Date().toISOString();
+    Promise.all(ids.map(function (id) { return db.collection("picks").doc(id).set({ choice: "dont", at: now, bulk: true }); })).then(function () {
+      delete writing.__dont; showNotice(ids.length + " ideas marked Don't implement. See them under Declined."); renderExec();
+    }, function () { delete writing.__dont; showNotice("Some ideas could not be marked. Press the button again."); renderExec(); });
+  }
+  function execAll() {
+    if (section === "finds") { execFinds(); return; }
+    if (!db || writing.__all) return;
+    var ids = pendingExec(); if (!ids.length) return;
+    writing.__all = true; renderExec();
+    var now = new Date().toISOString();
+    Promise.all(ids.map(function (id) {
+      var prev = picks[id] || {};
+      return db.collection("picks").doc(id).set({ choice: "implement", at: prev.at || now, exec: "requested", exec_at: now });
+    })).then(function () { delete writing.__all; renderExec(); }, function () {
+      delete writing.__all; showNotice("Some builds could not be queued. Press Execute Decision again."); renderExec();
+    });
+  }
+  function start() {
+    ibBuild();
+    $("execAll").addEventListener("click", execAll);
+    $("dontAll").addEventListener("click", dontAll);
+    render();
+    var timer = setTimeout(function () { if (!loaded) showNotice("Can't reach the saved proposals yet. Still trying."); }, 10000);
+    function done() { loaded = true; clearTimeout(timer); if ($("notice").textContent.indexOf("Can't reach") === 0) showNotice(""); }
+    db.collection("proposals").onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { var x = d.data(); if (x) { x.id = x.id || d.id; m[d.id] = x; } });
+      proposals = m; done(); render();
+    }, function () { done(); showNotice("Proposals stopped updating. Reload the page."); });
+    db.collection("picks").onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data() || {}; });
+      picks = m; render();
+    }, function () { showNotice("Your picks stopped updating. Reload the page."); });
+    db.collection("threads").onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { var x = d.data(); if (x && x.messages) m[d.id] = x; });
+      Object.keys(streaming).forEach(function (id) { if (threads[id]) m[id] = threads[id]; });
+      threads = m;
+      Object.keys(panels).forEach(function (id) { updatePanel(panels[id]); });
+      render();
+    }, function () { showNotice("Discussion threads stopped updating. Reload the page."); });
+    db.collection("finds").onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { var x = d.data(); if (x) { x.id = x.id || d.id; m[d.id] = x; } });
+      finds = m; render();
+    }, function () {});
+    db.collection("findpicks").onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data() || {}; });
+      findpicks = m; render();
+    }, function () {});
+  }
+
+  var c = window.claude;
+  if (!c || !c.use) { $("empty").textContent = "This page needs to be opened inside Claude to load and save your picks."; return; }
+  Promise.all([c.use("db"), c.use("user"), c.use("sample")]).then(function (r) {
+    db = r[0]; var user = r[1]; sampleFn = r[2] || null;
+    if (!db) { $("empty").textContent = "Sign in to claude.ai to load and save your picks."; return; }
+    dbReady = true;
+    if (user && typeof user.can === "function") { user.can("data.write").then(function (v) { if (v === false) { canWrite = false; render(); } }, function () {}); }
+    start();
+  }, function () { $("empty").textContent = "Could not reach the saved picks."; });
+})();
+</script>
+

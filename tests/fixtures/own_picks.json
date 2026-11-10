@@ -1,0 +1,7 @@
+{
+ "F-01": {"choice": "own", "at": "2026-11-02T09:00:00.000Z", "exec": "requested", "exec_at": "2026-11-02T09:00:00.000Z"},
+ "F-02": {"choice": "own", "at": "2026-11-02T09:01:00.000Z", "exec": "requested", "exec_at": "2026-11-02T09:01:00.000Z", "own_status": "spec"},
+ "F-03": {"choice": "own", "at": "2026-11-02T09:02:00.000Z", "exec": "requested", "exec_at": "2026-11-02T09:02:00.000Z", "own_status": "building", "own_proposal": "P-85", "own_note": "Wiring the cut list into the shot board."},
+ "F-04": {"choice": "own", "at": "2026-11-02T09:03:00.000Z", "exec": "requested", "exec_at": "2026-11-02T09:03:00.000Z", "own_status": "built", "own_proposal": "P-86", "own_spec": "Spec line one: read the cut list.\nSpec line two: write the board."},
+ "F-05": {"choice": "own", "at": "2026-11-02T09:04:00.000Z", "exec": "requested", "exec_at": "2026-11-02T09:04:00.000Z", "own_status": "failed", "own_note": "The public docs were too thin to specify."}
+}

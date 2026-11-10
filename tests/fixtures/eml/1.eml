@@ -1,0 +1,10 @@
+From: Example Digest <news@digest.example.org>
+To: reader@example.org
+Subject: Issue 42: a new tool
+Date: Mon, 09 Nov 2026 07:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><style>p{color:red}</style><h2>Top story</h2><p>A tool that does a thing.</p>
+<p><a href="https://example.org/tool">Read the tool page</a></p>
+<p><a href="https://example.org/unsubscribe">Unsubscribe</a></p></body></html>

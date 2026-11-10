@@ -1,0 +1,9 @@
+{
+  "name": "feature-picks",
+  "displayName": "Feature Picks",
+  "version": "0.1.0",
+  "description": "Turns your AI newsletters into a private page of checked feature ideas and tools. You choose Implement, Don't or Later; read-only review, clean-room builds, nothing installed or sent without you.",
+  "author": { "name": "TODO: author name to be set before any release" },
+  "license": "MIT",
+  "keywords": ["newsletters", "productivity", "skills", "review"]
+}
