@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+<title>Siphon settings sketch</title>
+<style>
+:root{--bg:#08080A;--surface:#0F0F12;--ink:#ECECE8;--ink-2:#A4A49F;--line:#2A2927;--acc:#C9A227;--acchi:#EFD36D;--accbg:#1C170A;--go:#78B993;--stop:#D66D63;--chrome:#C6CBD1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;padding:20px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:700 40px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--acchi);margin:0 0 6px}
+h2{font:700 20px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}
+p{margin:0 0 8px;color:var(--ink-2)} .tag{display:inline-block;font-size:12px;border:1px solid var(--acc);color:var(--acchi);background:var(--accbg);border-radius:4px;padding:2px 8px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin:14px 0 18px;flex-wrap:wrap}.tab{font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2)}.tab.on{background:var(--accbg);color:var(--acchi);border-color:var(--acc)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:160px}.mut{color:var(--ink-2);font-size:13px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:2px 8px;color:var(--ink-2)}.ok{color:var(--go);border-color:var(--go)}
+.sw{width:38px;height:22px;border-radius:11px;background:#1d1d20;border:1px solid var(--line);position:relative;flex:none}.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-2)}.sw.on{background:var(--accbg);border-color:var(--acc)}.sw.on::after{left:18px;background:var(--acchi)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+.btn{font:800 12px/1 -apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid transparent;background:linear-gradient(178deg,#F0D98C,#C9A227 52%,#8A6A11);color:#1A1405}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line);font-weight:700}
+.x{color:var(--stop);font-size:13px}.note{border-left:3px solid var(--acc);background:var(--accbg);padding:8px 12px;font-size:13px;margin:10px 0;color:var(--ink)}
+.opt{display:flex;gap:8px;flex-wrap:wrap}.o{border:1px solid var(--line);border-radius:8px;padding:10px 14px;flex:1;min-width:170px}.o.on{border-color:var(--acc);background:var(--accbg)}.o b{display:block;color:var(--ink)}
+.save{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center}
+</style></head><body><div class="wrap">
+<span class="tag">SKETCH, not built yet. Nothing here saves.</span>
+<h1>Siphon</h1>
+<div class="tabs"><span class="tab">Build ideas</span><span class="tab">Worth a look (6)</span><span class="tab">Inbox (11)</span><span class="tab on">Settings</span></div>
+
+<div class="card"><h2>1. Newsletters to read</h2><p>Siphon reads only the senders you list. Add the name as it appears in your inbox.</p>
+<div class="row"><span class="grow">TLDR (AI, Dev, Design)</span><span class="chip ok">found in inbox</span><span class="sw on"></span><span class="x">Remove</span></div>
+<div class="row"><span class="grow">The Rundown AI</span><span class="chip ok">found in inbox</span><span class="sw on"></span><span class="x">Remove</span></div>
+<div class="row"><span class="grow">FutureTools</span><span class="chip">not found yet</span><span class="sw on"></span><span class="x">Remove</span></div>
+<div class="row"><div class="grow"><input placeholder="Add a newsletter, for example Ben's Bites"></div><button class="btn alt">Add</button></div></div>
+
+<div class="card"><h2>2. Where your email comes from</h2><p>Siphon never sees your password. Claude connects through the option you pick.</p>
+<div class="opt"><div class="o on"><b>Gmail connector</b><span class="mut">Works anywhere. Claude asks you to connect Gmail once.</span></div><div class="o"><b>Folder of saved emails</b><span class="mut">Forward or save issues into a folder you name.</span></div><div class="o"><b>Mail app (Mac only)</b><span class="mut">Reads Apple Mail. Optional.</span></div></div>
+<div class="note">Changing this makes Claude confirm the connection in chat the next time it runs. It cannot check your mailbox from this page.</div></div>
+
+<div class="card"><h2>3. Websites and changelogs to watch</h2><p>Checked each day for new items only. Starter list below, switch off what you don't want.</p>
+<div class="row"><span class="grow">Claude Code releases</span><span class="mut">github.com</span><span class="sw on"></span></div>
+<div class="row"><span class="grow">Codex changelog</span><span class="mut">developers.openai.com</span><span class="sw on"></span></div>
+<div class="row"><span class="grow">Anthropic engineering blog</span><span class="mut">anthropic.com</span><span class="sw on"></span></div>
+<div class="row"><span class="grow">Hacker News (AI search)</span><span class="mut">hn.algolia.com</span><span class="sw"></span></div>
+<div class="row"><div class="grow"><input placeholder="Add a web address, https://..."></div><button class="btn alt">Add</button></div>
+<p class="mut" style="margin-top:8px">Some sites block automated reading. Siphon skips those and tells you which.</p></div>
+
+<div class="card"><h2>4. What to compare ideas against</h2><p>Claude looks here to see whether you already have a tool, skill or setting.</p>
+<div class="row"><span class="grow">~/.claude</span><span class="chip">default</span><span class="sw on"></span></div>
+<div class="row"><span class="grow">~/.codex</span><span class="chip">default</span><span class="sw on"></span></div>
+<div class="row"><div class="grow"><input placeholder="Add a project folder path"></div><button class="btn alt">Add</button></div></div>
+
+<div class="card"><h2>5. Safety</h2>
+<div class="row"><div class="grow"><b>Move read newsletters to Trash</b><div class="mut">After you decide on everything in an issue. Never empties the Trash.</div></div><span class="sw on"></span></div>
+<div class="row"><div class="grow"><b>Only recommend free changes</b><div class="mut">Ideas needing a new subscription or paid API are never marked Implement.</div></div><span class="sw on"></span></div>
+<div class="row"><div class="grow"><b>Daily popup</b><div class="mut">One reminder a day when new ideas are waiting. You install it yourself.</div></div><span class="sw"></span></div></div>
+
+<div class="save"><button class="btn">Save settings</button><button class="btn alt">Cancel</button><span class="mut">Saved to your own database. Claude reads it on the next daily run.</span></div>
+</div></body></html>

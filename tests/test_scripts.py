@@ -71,3 +71,59 @@ def test_feedback_link_is_hidden_until_a_url_is_set():
     assert m, "FEEDBACK_URL constant missing"
     assert 'id="feedback" hidden' in src
     assert m.group(1) == "" or m.group(1).startswith("https://")
+
+
+# ---- fp_config.from_settings: the page's settings/main doc -> the config shape ----
+
+def _settings_module():
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import importlib
+        import fp_config
+        return importlib.reload(fp_config)
+    finally:
+        sys.path.remove(str(SCRIPTS))
+
+
+def _doc():
+    return json.loads((ROOT / "tests" / "fixtures" / "settings.json").read_text())
+
+
+def test_from_settings_keeps_only_what_is_switched_on_and_slugs_names():
+    cfg = _settings_module().from_settings(_doc())
+    assert cfg["newsletters"] == [{"name": "tldr", "sender_match": "tldrnewsletter"},
+                                  {"name": "the-rundown-ai", "sender_match": "therundown"}]
+    assert cfg["intake"]["method"] == "gmail"
+    assert cfg["existing_features_dirs"] == [str(__import__("pathlib").Path("~/.claude").expanduser()),
+                                             str(__import__("pathlib").Path("~/.codex").expanduser())]
+    assert [s["id"] for s in cfg["web_sources"]] == ["cc-changelog", "codex-changelog"]
+    assert cfg["no_added_cost_rule"] is True and cfg["trash_read"] is True and cfg["popup"] is False
+
+
+def test_from_settings_second_input_flips_the_flags():
+    mod = _settings_module()
+    doc = _doc()
+    doc["safety"] = {"trash_read": False, "free_only": False, "popup": True}
+    doc["intake"] = {"method": "mail_app"}
+    for n in doc["newsletters"]:
+        n["on"] = True
+    cfg = mod.from_settings(doc)
+    assert cfg["no_added_cost_rule"] is False and cfg["trash_read"] is False and cfg["popup"] is True
+    assert cfg["intake"]["method"] == "mail_app"
+    assert [n["name"] for n in cfg["newsletters"]] == ["tldr", "the-rundown-ai", "futuretools"]
+
+
+def test_from_settings_base_keeps_setup_only_fields_and_bad_docs_raise():
+    mod = _settings_module()
+    base = {"version": 1, "data_dir": "/data", "artifact_url": "https://claude.ai/artifact/x",
+            "intake": {"method": "gmail", "eml_folder": "/mail", "mail_account": "", "mail_mailbox": ""}}
+    cfg = mod.from_settings(_doc(), base=base)
+    assert cfg["data_dir"] == "/data" and cfg["artifact_url"] == "https://claude.ai/artifact/x"
+    assert cfg["intake"]["eml_folder"] == "/mail" and cfg["intake"]["method"] == "gmail"
+    assert base["data_dir"] == "/data" and "web_sources" not in base  # the base is not mutated
+    import pytest
+    for bad in (None, [], "x", {"intake": {"method": "pigeon"}}, {"newsletters": [{"name": "  ", "on": True}]},
+                {"sources": [{"id": "a", "url": "http://insecure.example", "on": True}]},
+                {"compare_dirs": [{"path": "../up", "on": True}]}):
+        with pytest.raises(ValueError):
+            mod.from_settings(bad)

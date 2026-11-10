@@ -56,7 +56,7 @@
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var caps = {
     db: { collection: collection },
-    user: { can: function () { return Promise.resolve(true); }, id: function () { return Promise.resolve("u_test"); } },
+    user: { can: function () { return Promise.resolve(window.__canWrite !== false); }, id: function () { return Promise.resolve("u_test"); } },
     sample: function (input, opts) {
       opts = opts || {};
       window.__samples.push(input);

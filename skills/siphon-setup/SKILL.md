@@ -50,10 +50,23 @@ Siphon reads the user's AI newsletters, checks each idea against what they alrea
 
 5. **Publish the page (only on a yes, and only after step 4).** The page is `${CLAUDE_PLUGIN_ROOT}/page/siphon.html`. Use the Artifact tool, which publishes it as a private page on the user's own account. Load the `artifact-design` and `artifact-capabilities` skills first as the tool instructs. Declare the capabilities `db`, `user` and `sample`. Save the returned URL into `artifact_url` in the config (a second write: tell the user it is only that one field) and read the config back. If the Artifact tool is unavailable, say so, leave `artifact_url` empty, skip step 6's artifact check, and still give step 7; the daily review cannot write proposals until `artifact_url` is set. If the user said no to publishing, skip this step and say "publishing skipped".
 
+5b. **Offer to match the page (only when `artifact_url` is set, and only on a yes).** The page's Settings tab keeps the same choices in the artifact database, document `settings/main`. Ask: "Write these same settings to your Siphon page so the page and the config agree?" On a yes, build the document from the config the user just approved and write it with the ArtifactData tool (action `set`, collection `settings`, doc id `main`, the artifact URL from the config). If `settings/main` already exists, `get` it first, show the user what differs, and change nothing without a yes; keep each existing newsletter's `status`. Shape (all keys required; `status` is only ever set by the daily review, so write `"unchecked"` for new entries):
+   ```json
+   {
+     "newsletters": [{"name": "TLDR", "sender_match": "tldrnewsletter", "on": true, "status": "unchecked"}],
+     "intake": {"method": "gmail"},
+     "sources": [{"id": "cc-changelog", "name": "Claude Code changelog", "url": "https://code.claude.com/docs/en/changelog", "on": true}],
+     "compare_dirs": [{"path": "~/.claude", "on": true}],
+     "safety": {"trash_read": true, "free_only": true, "popup": false},
+     "updated": "<ISO time now>"
+   }
+   ```
+   Mapping: `name` is the display name the user typed (the config keeps its slug); `sources` come from `<data_dir>/sources.md` (all `on` unless the user says otherwise); `safety.free_only` is `no_added_cost_rule`; `safety.trash_read` is whether inbox cleanup is on; `safety.popup` is whether they plan to install the popup. Read the document back with `get` and show it. If the user says no, or the Artifact tools are unavailable, say "settings page not updated"; the user can set everything from the page's Settings tab later. Field meanings are in `${CLAUDE_PLUGIN_ROOT}/docs/DATA-MODEL.md`.
+
 6. **Smoke test, read-only.** For `gmail`: run one `search_threads` for the first sender fragment, limit 1, and report the count only. For `eml_folder`: count the `.eml` files; 0 is not a failure, report it as "folder empty". For `mail_app`: do not run it now. For the artifact: if `artifact_url` is set, list collection `proposals` through the artifact data tool (ArtifactData, action `list`) and report that it answered; otherwise report "skipped".
 
 7. **Tell the user the next steps in this order:** run `/siphon:siphon-daily-review` (or ask for a daily review); optionally schedule it; optionally run the popup installer themselves: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/install_hook.py" --dry-run` first, then without `--dry-run`. Say plainly that you did not run it. If `${CLAUDE_PLUGIN_ROOT}` is unsubstituted, write the command as `python3 <plugin folder>/scripts/install_hook.py` and say so.
 
 ## Done means
 
-The config file exists and was read back; it matches what the user approved except `artifact_url` if they approved publishing; the data folder holds `ledger.json`, `web-ledger.json`, `pending.json`, `runs.log` and `sources.md`; and you reported which of publish and smoke test were done, skipped or failed.
+The config file exists and was read back; it matches what the user approved except `artifact_url` if they approved publishing; the data folder holds `ledger.json`, `web-ledger.json`, `pending.json`, `runs.log` and `sources.md`; and you reported which of publish, the settings page write and smoke test were done, skipped or failed.

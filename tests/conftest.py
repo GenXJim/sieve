@@ -28,6 +28,7 @@ def load_seed() -> dict:
         "finds": {f["id"]: f for f in j("finds.json")},
         "findpicks": j("findpicks.json"),
         "threads": j("threads.json"),
+        "settings": {"main": j("settings.json")},
     }
 
 
@@ -55,10 +56,10 @@ def page_file(tmp_path_factory):
 
 @pytest.fixture
 def load(browser, page_file):
-    """load(viewport=None, scheme='light', mutate=None, wait=True) -> Page."""
+    """load(viewport=None, scheme='light', mutate=None, wait=True, can_write=True) -> Page."""
     contexts = []
 
-    def _load(viewport=None, scheme="light", mutate=None, wait=True):
+    def _load(viewport=None, scheme="light", mutate=None, wait=True, can_write=True):
         seed = load_seed()
         if mutate:
             mutate(seed)
@@ -75,7 +76,7 @@ def load(browser, page_file):
                 route.abort()
 
         ctx.route("**/*", gate)
-        ctx.add_init_script("window.__seed = %s;" % json.dumps(seed))
+        ctx.add_init_script("window.__seed = %s; window.__canWrite = %s;" % (json.dumps(seed), "true" if can_write else "false"))
         ctx.add_init_script(path=str(MOCK))
         page = ctx.new_page()
         page.errors = []

@@ -140,7 +140,42 @@ article.card[data-pick="own"] { border-color: var(--acc); }
   .moredet{margin-top:10px}
   .feedback{margin:28px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2)}
   .feedback a{color:var(--focus)}
-/* premium buttons: 3ECHO9 site treatment */
+/* Settings tab: same cards, tokens and buttons as the rest of the page. Switches are real checkboxes; green (--go) means on. */
+#settings { margin-top: 18px; min-width: 0; }
+#settings[hidden] { display: none !important; }
+.scard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 14px; min-width: 0; }
+.scard h2 { margin: 0 0 4px; font-size: 20px; }
+.shelp { margin: 0 0 8px; color: var(--ink-2); font-size: 14px; max-width: 70ch; }
+.srow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0; border-top: 1px solid var(--line); min-width: 0; }
+.sname { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.sname b { font-weight: 600; }
+.smut { display: block; color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.schip { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; color: var(--ink-2); white-space: nowrap; }
+.schip.found { color: var(--go); border-color: var(--go); }
+.sremove { font: inherit; font-size: 13px; min-height: 44px; min-width: 44px; padding: 0 10px; background: transparent; border: 0; color: var(--stop); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+label.sw { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; flex: none; cursor: pointer; }
+input.swi { -webkit-appearance: none; appearance: none; position: relative; margin: 0; width: 46px; height: 26px; border-radius: 13px; background: var(--later-bg); border: 1px solid var(--ink-2); cursor: pointer; }
+input.swi::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink-2); }
+input.swi:checked { background: var(--go); border-color: var(--go); }
+input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
+@media (prefers-reduced-motion: no-preference) { input.swi::after { transition: transform .15s; } }
+.sadd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; }
+.sadd input[type=text] { flex: 1 1 220px; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.sadd input[aria-invalid="true"] { border-color: var(--stop); }
+.serr { flex-basis: 100%; color: var(--stop); font-size: 13px; }
+.serr:empty { display: none; }
+.sopts { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.sopt { flex: 1 1 170px; min-width: 0; display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; cursor: pointer; min-height: 44px; }
+.sopt:has(input:checked) { border-color: var(--acc); background: var(--accbg); }
+.sopt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sopt input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--acc); }
+.sopt b { display: block; font-weight: 600; }
+.snote { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--acc); background: var(--accbg); font-size: 13px; }
+.sbar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0; }
+#sMark { font-size: 13px; color: var(--ink-2); }
+#sMark.dirty { color: var(--warn); }
+.sbar .smut { flex-basis: 100%; margin: 0; }
+/* premium buttons: gold primary, ringed secondary */
 /* Four quiet layers: top reflection, bottom inset shade, contact shadow, ambient glow. */
 .premium-button-static { position: relative; }
 .premium-button:has(> .premium-button-ring) {
@@ -237,6 +272,7 @@ input.premium-button-input {
   </div>
   <div id="notice"></div>
   <div id="inbox" hidden></div>
+  <div id="settings" hidden></div>
   <ul class="list" id="list"></ul>
   <p class="empty" id="empty">Loading proposals. Each card will show what a feature does, what it improves, whether something like it already exists, and where the idea came from.</p>
   <p class="feedback" id="feedback" hidden>Tried Siphon? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
@@ -562,7 +598,7 @@ input.premium-button-input {
   function renderSections() {
     var box = $("sections"); box.textContent = "";
     var nf = Object.keys(finds).length;
-    [["build", "Build ideas"], ["finds", "Worth a look" + (nf ? " (" + nf + ")" : "")], ["inbox", "Inbox (" + ibQueue().length + ")"]].forEach(function (s) {
+    [["build", "Build ideas"], ["finds", "Worth a look" + (nf ? " (" + nf + ")" : "")], ["inbox", "Inbox (" + ibQueue().length + ")"], ["settings", "Settings"]].forEach(function (s) {
       var b = el("button", "chip", s[1]); b.type = "button"; b.setAttribute("aria-pressed", section === s[0] ? "true" : "false");
       b.addEventListener("click", function () { section = s[0]; render(); }); box.appendChild(b);
     });
@@ -775,9 +811,9 @@ input.premium-button-input {
     ibLegendOn = !ibLegendOn; $("ibLegend").hidden = !ibLegendOn; $("ibKeys").setAttribute("aria-expanded", ibLegendOn ? "true" : "false");
   }
   function ibToggle() {
-    var on = section === "inbox";
-    $("inbox").hidden = !on; $("list").hidden = on;
-    if (on) { $("empty").hidden = true; $("execRow").hidden = true; $("chips").textContent = ""; $("tally").textContent = ""; $("list").textContent = ""; }
+    var on = section === "inbox", st = section === "settings";
+    $("inbox").hidden = !on; $("settings").hidden = !st; $("list").hidden = on || st;
+    if (on || st) { $("empty").hidden = true; $("execRow").hidden = true; $("chips").textContent = ""; $("tally").textContent = ""; $("list").textContent = ""; }
   }
   function ibKbd(k) { var n = el("kbd", "", k); n.setAttribute("aria-hidden", "true"); return n; }
   function ibButton(cls, label, key, fn) {
@@ -852,6 +888,212 @@ input.premium-button-input {
       box.appendChild(ibReason(it)); ul.appendChild(li); box.appendChild(ul);
     }
     if (ibFocus) { ibFocus = false; box.focus(); }
+  }
+
+
+  /* ---- Settings: one document, settings/main. The page cannot read mail or files, so a newsletter's status is only ever written by Claude's daily review. ---- */
+  var saved = null, draft = null, sLoaded = false, sBuilt = false, sEdited = false, sSaving = false, sMsg = "";
+  var sVals = { nl: "", web: "", dir: "" }, sErrs = { nl: "", web: "", dir: "" };
+  var NL_STATUS = { unchecked: "not checked yet", found: "Found at the last daily check", not_found: "Not found at the last daily check" };
+  var METHODS = [["gmail", "Gmail connector", "Works anywhere. Claude asks you to connect Gmail once."], ["eml_folder", "Folder of saved emails", "Forward or save issues into a folder you name."], ["mail_app", "Mail app (Mac only)", "Reads Apple Mail. Optional."]];
+  var DEFAULT_DIRS = ["~/.claude", "~/.codex"];
+  var STARTER_SRC = [
+    ["cc-changelog", "Claude Code changelog", "https://code.claude.com/docs/en/changelog", true],
+    ["cc-releases", "Claude Code releases", "https://github.com/anthropics/claude-code/releases.atom", true],
+    ["api-notes", "Claude API release notes", "https://platform.claude.com/docs/en/release-notes/overview", true],
+    ["codex-changelog", "Codex changelog", "https://developers.openai.com/codex/changelog", true],
+    ["codex-releases", "Codex CLI releases", "https://github.com/openai/codex/releases.atom", true],
+    ["anthropic-eng", "Anthropic engineering blog", "https://www.anthropic.com/engineering", true],
+    ["mcp-registry", "Official MCP registry", "https://registry.modelcontextprotocol.io/v0/servers?limit=50", true],
+    ["simonw", "Simon Willison's weblog", "https://simonwillison.net/atom/everything/", true],
+    ["hn", "Hacker News (AI search)", "https://hn.algolia.com/api/v1/search_by_date?query=claude+code&tags=story", false],
+    ["gh-topics", "GitHub repositories by topic", "https://api.github.com/search/repositories?q=topic:claude-code&sort=updated&per_page=20", false]
+  ];
+  function jclone(x) { return JSON.parse(JSON.stringify(x)); }
+  function slugMatch(name) { return String(name).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return String(u); } }
+  function defaultSettings() {
+    return {
+      newsletters: [{ name: "TLDR", sender_match: "tldrnewsletter", on: true, status: "unchecked" }, { name: "The Rundown AI", sender_match: "therundown", on: true, status: "unchecked" }, { name: "FutureTools", sender_match: "futuretools", on: true, status: "unchecked" }],
+      intake: { method: "gmail" },
+      sources: STARTER_SRC.map(function (r) { return { id: r[0], name: r[1], url: r[2], on: r[3] }; }),
+      compare_dirs: DEFAULT_DIRS.map(function (p) { return { path: p, on: true }; }),
+      safety: { trash_read: true, free_only: true, popup: false }
+    };
+  }
+  /* settings/main may have been written by Claude or an older page: keep what is valid, drop the rest */
+  function normSettings(d) {
+    d = d && typeof d === "object" ? d : {};
+    var base = defaultSettings(), out = { newsletters: [], intake: { method: "gmail" }, sources: [], compare_dirs: [], safety: base.safety };
+    (Array.isArray(d.newsletters) ? d.newsletters : []).forEach(function (n) {
+      if (n && typeof n.name === "string" && n.name.trim()) out.newsletters.push({ name: n.name.trim(), sender_match: String(n.sender_match || slugMatch(n.name)), on: n.on !== false, status: NL_STATUS[n.status] ? n.status : "unchecked" });
+    });
+    if (d.intake && METHODS.some(function (m) { return m[0] === d.intake.method; })) out.intake.method = d.intake.method;
+    (Array.isArray(d.sources) ? d.sources : []).forEach(function (x, i) {
+      if (x && typeof x.url === "string" && /^https:\/\//i.test(x.url)) out.sources.push({ id: String(x.id || "web-" + (i + 1)), name: String(x.name || hostOf(x.url)), url: x.url, on: x.on !== false });
+    });
+    (Array.isArray(d.compare_dirs) ? d.compare_dirs : []).forEach(function (x) {
+      if (x && typeof x.path === "string" && x.path.trim()) out.compare_dirs.push({ path: x.path.trim(), on: x.on !== false });
+    });
+    if (d.safety && typeof d.safety === "object") Object.keys(out.safety).forEach(function (k) { if (typeof d.safety[k] === "boolean") out.safety[k] = d.safety[k]; });
+    return out;
+  }
+  function sKey(x) { return JSON.stringify([x.newsletters, x.intake, x.sources, x.compare_dirs, x.safety]); }
+  function sDirty() { return saved ? sKey(draft) !== sKey(saved) : sEdited; }
+  function sCanSave() { return !!db && canWrite && sLoaded && !sSaving; }
+  function sTouch() { sEdited = true; sMsg = ""; sBar(); }
+
+  function sBar() {
+    var save = $("sSave"), cancel = $("sCancel"), mark = $("sMark"); if (!save || !draft) return;
+    var d = sDirty(), txt;
+    if (!sLoaded) txt = "Loading your settings";
+    else if (!canWrite) txt = "This view can only read, so settings cannot be saved here. Open the page from your own account to change them.";
+    else if (sMsg) txt = sMsg;
+    else if (!saved) txt = "Showing starter settings, not saved yet.";
+    else txt = d ? "Unsaved changes" : "All changes saved";
+    mark.textContent = txt; mark.className = d || !saved ? "dirty" : "";
+    save.disabled = !sCanSave() || (!!saved && !d);
+    cancel.disabled = saved ? !d : !sEdited;
+  }
+
+  function sSwitch(label, on, onChange) {
+    var lab = el("label", "sw"), i = el("input", "swi"); i.type = "checkbox"; i.setAttribute("role", "switch"); i.setAttribute("aria-label", label); i.checked = on;
+    i.addEventListener("change", function () { onChange(i.checked); sTouch(); });
+    lab.appendChild(i); return { lab: lab, input: i };
+  }
+  function sCard(key, title, help) {
+    var s = el("section", "scard"); s.dataset.sec = key; s.setAttribute("aria-labelledby", "sh-" + key);
+    var h = el("h2", "", title); h.id = "sh-" + key; s.appendChild(h); if (help) s.appendChild(el("p", "shelp", help)); return s;
+  }
+  function sRow(attrs) { var r = el("div", "srow"); r.dataset.row = ""; Object.keys(attrs || {}).forEach(function (k) { r.dataset[k] = attrs[k]; }); return r; }
+  function sRemove(label, fn, key) {
+    var b = el("button", "sremove", "Remove"); b.type = "button"; b.setAttribute("aria-label", "Remove " + label);
+    b.addEventListener("click", function () { fn(); sEdited = true; sMsg = ""; renderSettings("sf-" + key); }); return b;
+  }
+  /* the add row: input + Add button + inline error. Enter in the box presses Add. */
+  function sAdder(card, key, label, placeholder, btnLabel, tryAdd) {
+    var row = el("div", "sadd"), inp = el("input"); inp.type = "text"; inp.id = "sf-" + key; inp.placeholder = placeholder; inp.setAttribute("aria-label", label);
+    inp.autocomplete = "off"; inp.spellcheck = false; inp.value = sVals[key];
+    var errId = "serr-" + key, er = el("span", "serr", sErrs[key]); er.id = errId; er.dataset.err = { nl: "newsletters", web: "sources", dir: "dirs" }[key]; er.setAttribute("role", "alert");
+    if (sErrs[key]) { inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", errId); }
+    var add = el("button", "askbtn alt", "Add"); add.type = "button"; add.setAttribute("aria-label", btnLabel);
+    function go() {
+      var msg = tryAdd(inp.value);
+      if (msg) { sErrs[key] = msg; er.textContent = msg; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", errId); inp.focus(); return; }
+      sVals[key] = ""; sErrs[key] = ""; sEdited = true; sMsg = ""; renderSettings("sf-" + key);
+    }
+    inp.addEventListener("input", function () { sVals[key] = inp.value; sErrs[key] = ""; er.textContent = ""; inp.removeAttribute("aria-invalid"); inp.removeAttribute("aria-describedby"); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    add.addEventListener("click", go);
+    row.appendChild(inp); row.appendChild(add); row.appendChild(er); card.appendChild(row);
+  }
+
+  function renderSettings(focusId) {
+    var root = $("settings"); if (!root) return;
+    if (!draft) draft = defaultSettings();
+    var ae = document.activeElement, keep = focusId || (ae && root.contains(ae) && ae.id) || "", caret = null;
+    if (!focusId && keep && ae.selectionStart != null) caret = ae.selectionStart;
+    root.textContent = ""; sBuilt = true;
+
+    var nl = sCard("newsletters", "1. Newsletters to read", "Siphon reads only the senders you list. Add the name as it appears in your inbox. The status shows what Claude found at its last daily check; this page cannot read your mailbox.");
+    draft.newsletters.forEach(function (n) {
+      var r = sRow({ name: n.name }), nm = el("div", "sname"); nm.appendChild(el("b", "", n.name)); nm.appendChild(el("span", "smut", "Sender contains: " + n.sender_match)); r.appendChild(nm);
+      r.appendChild(el("span", "schip" + (n.status === "found" ? " found" : ""), NL_STATUS[n.status] || NL_STATUS.unchecked));
+      r.appendChild(sSwitch("Read " + n.name, n.on, function (v) { n.on = v; }).lab);
+      r.appendChild(sRemove(n.name, function () { draft.newsletters = draft.newsletters.filter(function (x) { return x !== n; }); }, "nl")); nl.appendChild(r);
+    });
+    sAdder(nl, "nl", "Add a newsletter", "Add a newsletter, for example Ben's Bites", "Add newsletter", function (v) {
+      v = v.trim().replace(/\s+/g, " "); if (!v) return "Type a newsletter name first.";
+      if (draft.newsletters.some(function (x) { return x.name.toLowerCase() === v.toLowerCase(); })) return "That newsletter is already in the list.";
+      draft.newsletters.push({ name: v, sender_match: slugMatch(v) || v.toLowerCase(), on: true, status: "unchecked" }); return null;
+    });
+    root.appendChild(nl);
+
+    var ic = sCard("intake", "2. Where your email comes from", "Siphon never sees your password. Claude connects through the option you pick.");
+    var fs = el("fieldset", "sopts"), lg = el("legend", "sr", "Email source"); fs.appendChild(lg);
+    METHODS.forEach(function (m) {
+      var lab = el("label", "sopt"), r = el("input"); r.type = "radio"; r.name = "intake"; r.value = m[0]; r.checked = draft.intake.method === m[0];
+      r.addEventListener("change", function () { if (r.checked) { draft.intake.method = m[0]; sTouch(); } });
+      var t = el("span"); t.appendChild(el("b", "", m[1])); t.appendChild(el("span", "smut", m[2])); lab.appendChild(r); lab.appendChild(t); fs.appendChild(lab);
+    });
+    ic.appendChild(fs); ic.appendChild(el("p", "snote", "Changing this makes Claude confirm the connection in chat the next time it runs. It cannot check your mailbox from this page.")); root.appendChild(ic);
+
+    var wc = sCard("sources", "3. Websites and changelogs to watch", "Checked each day for new items only. Starter list below; switch off what you don't want.");
+    draft.sources.forEach(function (x) {
+      var r = sRow({ url: x.url, id: x.id }), nm = el("div", "sname"); nm.appendChild(el("b", "", x.name)); nm.appendChild(el("span", "smut", hostOf(x.url))); r.appendChild(nm);
+      r.appendChild(sSwitch("Watch " + x.name, x.on, function (v) { x.on = v; }).lab);
+      r.appendChild(sRemove(x.name, function () { draft.sources = draft.sources.filter(function (y) { return y !== x; }); }, "web")); wc.appendChild(r);
+    });
+    sAdder(wc, "web", "Add a web address", "Add a web address, https://...", "Add web address", function (v) {
+      v = v.trim(); var ok = /^https:\/\//i.test(v) && !/\s/.test(v);
+      if (ok) { try { ok = !!new URL(v).hostname; } catch (e) { ok = false; } }
+      if (!ok) return "Use a full web address that starts with https://";
+      if (draft.sources.some(function (y) { return y.url.toLowerCase() === v.toLowerCase(); })) return "That address is already in the list.";
+      var base = "web-" + slugMatch(hostOf(v)), n = 1, id; do { id = base + "-" + n++; } while (draft.sources.some(function (y) { return y.id === id; }));
+      draft.sources.push({ id: id, name: hostOf(v), url: v, on: true }); return null;
+    });
+    wc.appendChild(el("p", "shelp", "Some sites block automated reading. Siphon skips those and tells you which.")); root.appendChild(wc);
+
+    var dc = sCard("dirs", "4. What to compare ideas against", "Claude looks here to see whether you already have a tool, skill or setting.");
+    draft.compare_dirs.forEach(function (x) {
+      var isDef = DEFAULT_DIRS.indexOf(x.path) >= 0, r = sRow({ path: x.path }), nm = el("div", "sname", x.path); r.appendChild(nm);
+      if (isDef) r.appendChild(el("span", "schip", "default"));
+      r.appendChild(sSwitch("Compare against " + x.path, x.on, function (v) { x.on = v; }).lab);
+      if (!isDef) r.appendChild(sRemove(x.path, function () { draft.compare_dirs = draft.compare_dirs.filter(function (y) { return y !== x; }); }, "dir"));
+      dc.appendChild(r);
+    });
+    sAdder(dc, "dir", "Add a project folder path", "Add a project folder path", "Add folder", function (v) {
+      v = v.trim(); if (!v) return "Type a folder path first.";
+      if (v.indexOf("..") >= 0) return "A folder path cannot contain \"..\".";
+      if (draft.compare_dirs.some(function (y) { return y.path.toLowerCase() === v.toLowerCase(); })) return "That folder is already in the list.";
+      draft.compare_dirs.push({ path: v, on: true }); return null;
+    });
+    root.appendChild(dc);
+
+    var sf = sCard("safety", "5. Safety", "");
+    [["trash_read", "Move read newsletters to Trash", "After you decide on everything in an issue. Never empties the Trash."], ["free_only", "Only recommend free changes", "Ideas needing a new subscription or paid API are never marked Implement."], ["popup", "Daily popup", "One reminder a day when new ideas are waiting. You install it yourself."]].forEach(function (o) {
+      var r = sRow(), nm = el("div", "sname"), t = el("b", "", o[1]); t.id = "st-" + o[0]; nm.appendChild(t); nm.appendChild(el("span", "smut", o[2])); r.appendChild(nm);
+      var sw = sSwitch(o[1], draft.safety[o[0]], function (v) { draft.safety[o[0]] = v; }); sw.input.removeAttribute("aria-label"); sw.input.setAttribute("aria-labelledby", t.id); sw.input.dataset.key = o[0];
+      r.appendChild(sw.lab); sf.appendChild(r);
+    });
+    root.appendChild(sf);
+
+    var bar = el("div", "sbar"), sv = el("button", "askbtn", "Save settings"); sv.type = "button"; sv.id = "sSave"; sv.addEventListener("click", saveSettings);
+    var cn = el("button", "askbtn alt", "Cancel"); cn.type = "button"; cn.id = "sCancel"; cn.addEventListener("click", cancelSettings);
+    var mk = el("span", "", ""); mk.id = "sMark"; mk.setAttribute("role", "status");
+    bar.appendChild(sv); bar.appendChild(cn); bar.appendChild(mk); bar.appendChild(el("span", "smut", "Saved to your own database. Claude reads it on the next daily run."));
+    root.appendChild(bar); sBar();
+    if (keep) { var f = document.getElementById(keep); if (f) { f.focus(); if (caret != null && f.setSelectionRange) { try { f.setSelectionRange(caret, caret); } catch (e) {} } } }
+  }
+  function cancelSettings() {
+    draft = jclone(saved || defaultSettings()); sEdited = false; sMsg = ""; sVals = { nl: "", web: "", dir: "" }; sErrs = { nl: "", web: "", dir: "" };
+    renderSettings();
+  }
+  function saveSettings() {
+    if (!sCanSave() || (saved && !sDirty())) return;
+    sSaving = true; sBar();
+    var doc = jclone(draft), prev = {};
+    (saved ? saved.newsletters : []).forEach(function (n) { prev[n.name.toLowerCase()] = n.status; });
+    doc.newsletters.forEach(function (n) { n.status = prev[n.name.toLowerCase()] || "unchecked"; });
+    doc.updated = new Date().toISOString();
+    db.collection("settings").doc("main").set(doc).then(function () {
+      sSaving = false; saved = normSettings(doc); draft = jclone(saved); sEdited = false; sMsg = ""; renderSettings();
+    }, function (e) {
+      sSaving = false; if (e && e.code === "invalid_argument") canWrite = false;
+      sMsg = canWrite ? "Settings were not saved. Try again." : ""; sBar();
+    });
+  }
+  function onSettingsSnapshot(snap) {
+    var d = null; snap.docs.forEach(function (x) { if (x.id === "main") d = x.data(); });
+    var prev = saved, wasClean = !sLoaded || (prev ? sKey(draft) === sKey(prev) : !sEdited);
+    saved = d ? normSettings(d) : null;
+    if (wasClean) { draft = jclone(saved || defaultSettings()); sEdited = false; }
+    else if (saved) {
+      /* the page never sets status; take Claude's latest while keeping the user's unsaved edits */
+      var st = {}; saved.newsletters.forEach(function (n) { st[n.name.toLowerCase()] = n.status; });
+      draft.newsletters.forEach(function (n) { if (st[n.name.toLowerCase()]) n.status = st[n.name.toLowerCase()]; });
+    }
+    sLoaded = true; if (sBuilt || section === "settings") renderSettings();
   }
 
   /* ---- per-card discussion threads ---- */
@@ -972,6 +1214,7 @@ input.premium-button-input {
   function render() {
     renderSections();
     ibSync(); ibToggle();
+    if (section === "settings") { if (!sBuilt) renderSettings(); else sBar(); return; }
     if (section === "inbox") { renderInbox(); return; }
     if (section === "finds") { renderFinds(); return; }
     $("execRow").hidden = false; $("dontAll").hidden = false;
@@ -1048,6 +1291,7 @@ input.premium-button-input {
       var m = {}; snap.docs.forEach(function (d) { var x = d.data(); if (x) { x.id = x.id || d.id; m[d.id] = x; } });
       finds = m; render();
     }, function () {});
+    db.collection("settings").onSnapshot(onSettingsSnapshot, function () { showNotice("Settings stopped updating. Reload the page."); });
     db.collection("findpicks").onSnapshot(function (snap) {
       var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data() || {}; });
       findpicks = m; render();
