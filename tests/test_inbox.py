@@ -253,7 +253,7 @@ def test_no_horizontal_scroll_at_375(load):
 def test_dark_mode_inbox_uses_tokens(load):
     page = load(scheme="dark")
     open_inbox(page)
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 22, 29)"
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(8, 8, 10)"
     reason_bg = page.evaluate("getComputedStyle(document.querySelector('.ibreason')).backgroundColor")
     assert reason_bg == "rgb(17, 56, 42)"
     assert page.evaluate("getComputedStyle(document.querySelector('.ibreason')).borderLeftWidth") == page.evaluate("getComputedStyle(document.querySelector('.ibreason')).borderTopWidth")

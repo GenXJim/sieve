@@ -154,7 +154,7 @@ def test_dark_scheme_background_is_not_white(load):
     page = load(scheme="dark")
     bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
     assert bg != "rgb(255, 255, 255)"
-    assert bg == "rgb(15, 22, 29)"
+    assert bg == "rgb(8, 8, 10)"
 
 
 def test_tab_reaches_pick_button_and_enter_activates(load):

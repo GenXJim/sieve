@@ -62,3 +62,12 @@ def test_popup_does_nothing_when_nothing_pending(tmp_path):
     r = run(SCRIPTS / "popup.py", env={"SIPHON_CONFIG": str(cfg)})
     assert r.returncode == 0 and r.stdout == ""
     assert not (tmp_path / "popup-state.json").exists()
+
+
+def test_feedback_link_is_hidden_until_a_url_is_set():
+    import re
+    src = (ROOT / "page" / "siphon.html").read_text()
+    m = re.search(r'var FEEDBACK_URL = "([^"]*)";', src)
+    assert m, "FEEDBACK_URL constant missing"
+    assert 'id="feedback" hidden' in src
+    assert m.group(1) == "" or m.group(1).startswith("https://")

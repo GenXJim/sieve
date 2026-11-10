@@ -4,35 +4,36 @@
 <style>
 /* Layout: a triage ledger. Sticky tally bar over a single column of decision cards; the three buttons are the page's only loud element. */
 :root {
-  --bg: #f3f5f7;
+  --bg: #f4f2ec;
   --surface: #ffffff;
-  --ink: #14202b;
-  --ink-2: #4a5967;
-  --line: #d5dce3;
+  --ink: #14130f;
+  --ink-2: #55534b;
+  --line: #d9d5c8;
   --go: #0b7a4b;
   --go-bg: #dff3e8;
   --stop: #a3342b;
   --stop-bg: #f8e1de;
-  --later: #5a4a9a;
-  --later-bg: #e9e5f7;
-  --warn: #8a5a00;
-  --warn-bg: #fbefd0;
-  --focus: #1456d6;
+  --later: #5b6470;
+  --later-bg: #e6e8eb;
+  --warn: #7a5d08;
+  --warn-bg: #f6ecc8;
+  --focus: #8a6d0a;
+  --brass: #C9A227;
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f161d; --surface: #17212b; --ink: #e8eef3; --ink-2: #9db0c0; --line: #2a3a48;
+    --bg: #08080A; --surface: #121216; --ink: #ECEDEF; --ink-2: #A9AFB7; --line: #2a2b31;
     --go: #4fcf93; --go-bg: #11382a; --stop: #f08a80; --stop-bg: #3d1c19;
-    --later: #b4a6f0; --later-bg: #2a2447; --warn: #f0c36a; --warn-bg: #3a2c0c; --focus: #7aa7ff;
+    --later: #C6CBD1; --later-bg: #22252a; --warn: #E0B93A; --warn-bg: #2e2508; --focus: #E0B93A;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f161d; --surface: #17212b; --ink: #e8eef3; --ink-2: #9db0c0; --line: #2a3a48;
+  --bg: #08080A; --surface: #121216; --ink: #ECEDEF; --ink-2: #A9AFB7; --line: #2a2b31;
   --go: #4fcf93; --go-bg: #11382a; --stop: #f08a80; --stop-bg: #3d1c19;
-  --later: #b4a6f0; --later-bg: #2a2447; --warn: #f0c36a; --warn-bg: #3a2c0c; --focus: #7aa7ff;
+  --later: #C6CBD1; --later-bg: #22252a; --warn: #E0B93A; --warn-bg: #2e2508; --focus: #E0B93A;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -145,6 +146,8 @@ article.card[data-pick="own"] { border-color: var(--ink-2); }
   .verdict{margin:2px 0 6px;font-weight:600;color:var(--ink-2)}
   .btnhint{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--ink-2)}
   .moredet{margin-top:10px}
+  .feedback{margin:28px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+  .feedback a{color:var(--focus)}
 </style>
 
 <div class="wrap">
@@ -162,9 +165,11 @@ article.card[data-pick="own"] { border-color: var(--ink-2); }
   <div id="inbox" hidden></div>
   <ul class="list" id="list"></ul>
   <p class="empty" id="empty">Loading proposals. Each card will show what a feature does, what it improves, whether something like it already exists, and where the idea came from.</p>
+  <p class="feedback" id="feedback" hidden>Tried Siphon? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
 </div>
 
 <script>
+  var FEEDBACK_URL = "";
 (function () {
   var proposals = {}, picks = {}, canWrite = true, loaded = false, dbReady = false;
   var threads = {}, panels = {}, streaming = {}, saving = {}, sampleFn = null, dirty = false;
@@ -178,6 +183,7 @@ article.card[data-pick="own"] { border-color: var(--ink-2); }
     if (text != null) n.textContent = String(text);
     return n;
   }
+  (function () { var u = /^https:\/\//i.test(FEEDBACK_URL) ? FEEDBACK_URL : ""; if (u) { var f = document.getElementById("feedback"); document.getElementById("feedbackLink").href = u; f.hidden = false; } })();
   function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? String(u) : null; }
 
   function rank(p) { return typeof p.rank === "number" ? p.rank : 9999; }
