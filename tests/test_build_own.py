@@ -369,7 +369,7 @@ def test_own_card_is_readable_in_both_schemes(load, scheme):
     hint = c.locator(".hint").first
     assert contrast(hint.evaluate("e => getComputedStyle(e).color"), surface) >= 4.5
     if scheme == "dark":
-        assert surface == "rgb(18, 18, 22)"
+        assert surface == "rgb(15, 15, 18)"
     # the undecided button too
     b = fcard(page, "F-06").get_by_role("button", name="Build our own")
     assert contrast(b.evaluate("e => getComputedStyle(e).color"), b.evaluate("e => getComputedStyle(e).backgroundColor")) >= 4.5

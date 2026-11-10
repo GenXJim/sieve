@@ -255,5 +255,5 @@ def test_dark_mode_inbox_uses_tokens(load):
     open_inbox(page)
     assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(8, 8, 10)"
     reason_bg = page.evaluate("getComputedStyle(document.querySelector('.ibreason')).backgroundColor")
-    assert reason_bg == "rgb(17, 56, 42)"
+    assert reason_bg == "rgb(18, 38, 27)"
     assert page.evaluate("getComputedStyle(document.querySelector('.ibreason')).borderLeftWidth") == page.evaluate("getComputedStyle(document.querySelector('.ibreason')).borderTopWidth")
