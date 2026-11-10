@@ -73,7 +73,7 @@ details ul { margin: 4px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
 a { color: var(--acchi); }
 .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pickbtn {
-  font: inherit; font-weight: 700; font-size: 15px; min-height: 44px; padding: 8px 18px; border-radius: 8px;
+  font: inherit; font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; min-height: 44px; padding: 8px 18px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
 }
 .pickbtn:hover:not(:disabled) { border-color: var(--acc); }
@@ -92,10 +92,10 @@ details.thread > summary { color: var(--ink); font-weight: 700; min-height: 36px
 details.thread textarea { display: block; width: 100%; min-height: 72px; font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
 .trow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
 .trow label { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; min-height: 36px; }
-.askbtn { font: inherit; font-weight: 700; min-height: 44px; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--acc); background: var(--accbg); color: var(--acchi); cursor: pointer; }
-.askbtn:hover:not(:disabled) { border-color: var(--acchi); }
-.askbtn.alt { background: var(--bg); color: var(--ink); border-color: var(--line); }
-.askbtn.alt:hover:not(:disabled) { border-color: var(--acc); }
+.askbtn { font: inherit; font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; min-height: 44px; padding: 6px 18px; border-radius: 8px; border: 1px solid transparent; background: linear-gradient(178deg, #F0D98C, #C9A227 52%, #8A6A11); color: #1A1405; cursor: pointer; transition: filter .2s, transform .2s; }
+.askbtn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+.askbtn.alt { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 700; }
+.askbtn.alt:hover:not(:disabled) { filter: none; border-color: var(--chrome); background: rgba(198,203,209,.06); }
 .askbtn:disabled { opacity: .5; cursor: not-allowed; }
 .tstatus { font-size: 13px; color: var(--ink-2); min-height: 18px; margin-top: 4px; }
 .picks.decided { align-items: center; gap: 10px 12px; }
@@ -140,6 +140,88 @@ article.card[data-pick="own"] { border-color: var(--acc); }
   .moredet{margin-top:10px}
   .feedback{margin:28px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2)}
   .feedback a{color:var(--focus)}
+/* premium buttons: 3ECHO9 site treatment */
+/* Four quiet layers: top reflection, bottom inset shade, contact shadow, ambient glow. */
+.premium-button-static { position: relative; }
+.premium-button:has(> .premium-button-ring) {
+  box-shadow: var(--premium-original-box-shadow, ) 0 4px 7px var(--premium-contact-shadow, rgba(0, 0, 0, .52)),
+    0 0 16px var(--premium-exterior-glow, rgba(201, 162, 39, .17));
+}
+.premium-button-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(255, 247, 213, .16) 0%, rgba(255, 247, 213, .07) 26%,
+    transparent 49%, rgba(0, 0, 0, .04) 68%, rgba(0, 0, 0, .18) 100%);
+  box-shadow: inset 0 1px 0 var(--premium-top-light, rgba(255, 239, 177, .56)),
+    inset 0 9px 13px rgba(255, 239, 177, .12),
+    inset 0 -9px 12px var(--premium-bottom-shade, rgba(0, 0, 0, .52)),
+    inset 0 -1px 0 rgba(0, 0, 0, .54);
+}
+/* artwork.css hides other aria-hidden children of illustrated buttons. */
+button.premium-button:has(> .studio-button-image) > .premium-button-ring[aria-hidden="true"] {
+  display: block;
+}
+.premium-button-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--premium-ring-dim, rgba(201, 162, 39, .16));
+  border-radius: inherit;
+  opacity: .45;
+  pointer-events: none;
+}
+@property --premium-ring-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .premium-button-ring::before {
+    border: 0;
+    padding: 2px;
+    background: conic-gradient(from var(--premium-ring-angle),
+      var(--premium-ring-dim, rgba(201, 162, 39, .16)) 0deg,
+      var(--premium-ring-bright, #f6da81) 62deg,
+      var(--premium-ring-dim, rgba(201, 162, 39, .16)) 114deg,
+      var(--premium-ring-dim, rgba(201, 162, 39, .16)) 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+}
+@keyframes premium-ring-rotate { to { --premium-ring-angle: 360deg; } }
+:is(button, .btn, [role='button']).premium-button:is(:hover, :focus-visible):not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):not([data-loading='true']):not(.loading):not(.is-loading) > .premium-button-ring::before {
+  opacity: 1;
+  animation: premium-ring-rotate 2.8s linear infinite;
+}
+.premium-button:focus-visible { outline: 2px solid var(--premium-ring-bright, #f6da81); outline-offset: 3px; }
+.premium-button:is(:disabled, [aria-disabled='true'], [aria-busy='true'], [data-loading='true'], .loading, .is-loading) > .premium-button-ring::before { opacity: .15; animation: none; }
+:where([aria-busy='true']) .premium-button > .premium-button-ring::before { opacity: .15 !important; animation: none !important; }
+/* Large image cards keep their artwork and avoid a broad halo. */
+/* Input controls cannot contain the decorative child. */
+input.premium-button-input {
+  box-shadow: var(--premium-original-box-shadow, ) inset 0 1px 0 var(--premium-top-light, rgba(255, 239, 177, .56)),
+    inset 0 9px 13px rgba(255, 239, 177, .12),
+    inset 0 -9px 12px var(--premium-bottom-shade, rgba(0, 0, 0, .52)),
+    inset 0 -1px 0 rgba(0, 0, 0, .54),
+    0 4px 7px var(--premium-contact-shadow, rgba(0, 0, 0, .52)),
+    0 0 16px var(--premium-exterior-glow, rgba(201, 162, 39, .17));
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .premium-button-ring::before { animation: none !important; }
+  .premium-button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+}
+@media (forced-colors: active) {
+  .premium-button:has(> .premium-button-ring) { box-shadow: none; }
+  .premium-button-ring { box-shadow: none; }
+  .premium-button-ring::before { display: none; }
+  input.premium-button-input { box-shadow: none; }
+}
+
 </style>
 
 <div class="wrap">
@@ -160,6 +242,151 @@ article.card[data-pick="own"] { border-color: var(--acc); }
   <p class="feedback" id="feedback" hidden>Tried Siphon? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
 </div>
 
+<script>
+/* Decorative only: never changes a control's action, label, or disabled state. */
+(function (global) {
+  'use strict';
+
+  const selector = 'button.pickbtn, button.askbtn';
+  const installations = new WeakMap();
+
+  function install(root = global.document) {
+    if (!root || !root.querySelectorAll) throw new TypeError('PremiumButtons.install needs a document or element');
+    if (installations.has(root)) return installations.get(root);
+
+    const doc = root.nodeType === 9 ? root : root.ownerDocument;
+    const view = doc.defaultView || global;
+    const decorated = new Map();
+
+    function withinRoot(node) {
+      return node === root || (root.contains && root.contains(node));
+    }
+
+    function eligible(node) {
+      return node.nodeType === 1 && node.matches(selector) && withinRoot(node) &&
+        !node.closest('[data-premium-button="off"], [hidden], [inert], template');
+    }
+
+    function remove(node) {
+      const record = decorated.get(node);
+      if (!record) return;
+      decorated.delete(node);
+      if (record.ring && record.ring.parentNode === node) node.removeChild(record.ring);
+      if (record.addedBase) node.classList.remove('premium-button');
+      if (record.addedStatic) node.classList.remove('premium-button-static');
+      if (record.addedInput) node.classList.remove('premium-button-input');
+      if (record.originalShadowProperty) {
+        node.style.setProperty('--premium-original-box-shadow',
+          record.originalShadowProperty.value, record.originalShadowProperty.priority);
+      } else node.style.removeProperty('--premium-original-box-shadow');
+      if (record.inlineShadow) node.style.setProperty('box-shadow',
+        record.inlineShadow.value, record.inlineShadow.priority);
+    }
+
+    function reconcile(node) {
+      if (!eligible(node)) { remove(node); return; }
+      const existing = decorated.get(node);
+      if (existing) {
+        // A host may replace a button's children while keeping the same button.
+        if (!node.classList.contains('premium-button')) {
+          node.classList.add('premium-button');
+          existing.addedBase = true;
+        }
+        if (existing.addedStatic && !node.classList.contains('premium-button-static') &&
+            view.getComputedStyle(node).position === 'static') node.classList.add('premium-button-static');
+        if (existing.addedInput && !node.classList.contains('premium-button-input')) {
+          node.classList.add('premium-button-input');
+        }
+        if (existing.ring && existing.ring.parentNode !== node) node.appendChild(existing.ring);
+        return;
+      }
+
+      const originalShadow = view.getComputedStyle(node).boxShadow;
+      const record = {
+        addedBase: !node.classList.contains('premium-button'),
+        addedStatic: false,
+        addedInput: false,
+        ring: null,
+        inlineShadow: node.style.getPropertyValue('box-shadow') ? {
+          value: node.style.getPropertyValue('box-shadow'),
+          priority: node.style.getPropertyPriority('box-shadow')
+        } : null,
+        originalShadowProperty: node.style.getPropertyValue('--premium-original-box-shadow') ? {
+          value: node.style.getPropertyValue('--premium-original-box-shadow'),
+          priority: node.style.getPropertyPriority('--premium-original-box-shadow')
+        } : null
+      };
+      decorated.set(node, record);
+      node.style.setProperty('--premium-original-box-shadow',
+        originalShadow && originalShadow !== 'none' ? `${originalShadow},` : '');
+      if (record.inlineShadow) node.style.removeProperty('box-shadow');
+      if (record.addedBase) node.classList.add('premium-button');
+      if (node.tagName === 'INPUT') {
+        record.addedInput = !node.classList.contains('premium-button-input');
+        if (record.addedInput) node.classList.add('premium-button-input');
+      } else {
+        record.addedStatic = view.getComputedStyle(node).position === 'static' &&
+          !node.classList.contains('premium-button-static');
+        if (record.addedStatic) node.classList.add('premium-button-static');
+        const ring = doc.createElement('span');
+        ring.className = 'premium-button-ring';
+        ring.setAttribute('aria-hidden', 'true');
+        record.ring = ring;
+        node.appendChild(ring);
+      }
+    }
+
+    function scan(node) {
+      if (node.nodeType !== 1 && node.nodeType !== 9 && node.nodeType !== 11) return;
+      if (node.nodeType === 1) reconcile(node);
+      if (node.querySelectorAll) node.querySelectorAll(selector).forEach(reconcile);
+    }
+
+    scan(root);
+    const Observer = view.MutationObserver;
+    const observer = Observer ? new Observer((changes) => {
+      for (const change of changes) {
+        if (change.type === 'attributes') {
+          if (change.attributeName === 'hidden' || change.attributeName === 'inert' ||
+              change.attributeName === 'data-premium-button') scan(change.target);
+          else reconcile(change.target);
+        } else {
+          change.addedNodes.forEach(scan);
+          change.removedNodes.forEach((node) => {
+            if (decorated.has(node) && !withinRoot(node)) remove(node);
+            if (node.querySelectorAll) node.querySelectorAll(selector).forEach((child) => {
+              if (!withinRoot(child)) remove(child);
+            });
+          });
+          if (change.target.nodeType === 1 && change.target.matches(selector)) reconcile(change.target);
+        }
+      }
+    }) : null;
+    if (observer) observer.observe(root, {
+      childList: true, subtree: true, attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'inert', 'data-premium-button']
+    });
+
+    function disconnect() {
+      if (observer) observer.disconnect();
+      for (const node of decorated.keys()) remove(node);
+      installations.delete(root);
+    }
+    installations.set(root, disconnect);
+    return disconnect;
+  }
+
+  const api = { install };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.PremiumButtons = api;
+  if (global.document) {
+    if (global.document.readyState === 'loading') {
+      global.document.addEventListener('DOMContentLoaded', () => install(global.document), { once: true });
+    } else install(global.document);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+</script>
 <script>
   var FEEDBACK_URL = "";
 (function () {

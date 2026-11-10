@@ -52,7 +52,7 @@ def open_inbox(page):
 def test_button_sits_beside_the_other_three_with_a_neutral_token(load):
     page = finds_page(load)
     row = fcard(page, "F-01").locator(".picks")
-    names = row.locator("button").all_inner_texts()
+    names = row.locator("button").all_text_contents()
     assert names == ["Try it", "Skip", "Later", "Build our own"]
     own = row.get_by_role("button", name="Build our own")
     assert own.get_attribute("data-v") == "own"
@@ -395,7 +395,7 @@ def test_skipped_card_offers_build_our_own_without_pressing_change(load):
     card = cards.first
     fid = card.locator(".id").inner_text()
     redo = card.locator(".redecide")
-    assert redo.get_by_role("button").all_inner_texts() == ["Try it", "Later", "Build our own"]
+    assert redo.get_by_role("button").all_text_contents() == ["Try it", "Later", "Build our own"]
     redo.get_by_role("button", name="Build our own").click()
     page.wait_for_timeout(300)
     w = [x for x in writes(page, "findpicks") if x["id"] == fid]
