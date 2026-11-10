@@ -1,6 +1,6 @@
 {
-  "name": "feature-picks",
-  "displayName": "Feature Picks",
+  "name": "siphon",
+  "displayName": "Siphon",
   "version": "0.1.0",
   "description": "Reads your AI newsletters and official changelogs, checks each idea against what you already have, and puts the survivors on one private page. You click Implement, Don't or Later; Claude builds what you chose. For tools worth a look: Try it (read-only review), Skip, Later, or Build our own (clean-room rebuild). Nothing is installed, bought or sent without your click.",
   "author": { "name": "3ECHO9 Media LLC" },

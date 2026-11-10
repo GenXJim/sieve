@@ -18,7 +18,7 @@ def run(*args, env=None):
 def test_parse_news_text_and_links(tmp_path):
     cfg = tmp_path / "c.json"
     cfg.write_text(json.dumps({"newsletters": [{"name": "digest", "sender_match": "digest.example"}]}))
-    r = run(SCRIPTS / "parse_news.py", EML, tmp_path / "out", env={"FEATURE_PICKS_CONFIG": str(cfg)})
+    r = run(SCRIPTS / "parse_news.py", EML, tmp_path / "out", env={"SIPHON_CONFIG": str(cfg)})
     assert r.returncode == 0, r.stderr
     assert r.stdout.startswith("digest | 1 | Issue 42: a new tool |")
     md = (tmp_path / "out" / "digest-1.md").read_text()
@@ -29,7 +29,7 @@ def test_parse_news_text_and_links(tmp_path):
 
 
 def test_parse_news_unconfigured_sender_uses_domain(tmp_path):
-    r = run(SCRIPTS / "parse_news.py", EML, tmp_path / "out", env={"FEATURE_PICKS_CONFIG": str(tmp_path / "none.json")})
+    r = run(SCRIPTS / "parse_news.py", EML, tmp_path / "out", env={"SIPHON_CONFIG": str(tmp_path / "none.json")})
     assert r.stdout.startswith("example | 1 |"), r.stdout
 
 
@@ -38,7 +38,7 @@ def test_installer_dry_run_writes_nothing_then_installs_once(tmp_path):
     settings.write_text(json.dumps({"theme": "dark", "hooks": {"Stop": []}}))
     cfg = tmp_path / "c.json"
     cfg.write_text(json.dumps({"data_dir": str(tmp_path / "data")}))
-    env = {"FEATURE_PICKS_CONFIG": str(cfg)}
+    env = {"SIPHON_CONFIG": str(cfg)}
     before = settings.read_text()
     r = run(SCRIPTS / "install_hook.py", "--settings", settings, "--dry-run", env=env)
     assert r.returncode == 0 and "Dry run" in r.stdout
@@ -59,6 +59,6 @@ def test_popup_does_nothing_when_nothing_pending(tmp_path):
     cfg = tmp_path / "c.json"
     cfg.write_text(json.dumps({"data_dir": str(tmp_path)}))
     (tmp_path / "pending.json").write_text(json.dumps({"count": 0}))
-    r = run(SCRIPTS / "popup.py", env={"FEATURE_PICKS_CONFIG": str(cfg)})
+    r = run(SCRIPTS / "popup.py", env={"SIPHON_CONFIG": str(cfg)})
     assert r.returncode == 0 and r.stdout == ""
     assert not (tmp_path / "popup-state.json").exists()

@@ -1,16 +1,16 @@
-"""Shared config loader for the Feature Picks scripts.
+"""Shared config loader for the Siphon scripts.
 
-The config file is ~/.feature-picks/config.json, written by the
-feature-picks-setup skill. Override its location with FEATURE_PICKS_CONFIG
+The config file is ~/.siphon/config.json, written by the
+siphon-setup skill. Override its location with SIPHON_CONFIG
 (used by the tests). Nothing here talks to the network.
 """
 import json
 import os
 
-DEFAULT_PATH = "~/.feature-picks/config.json"
+DEFAULT_PATH = "~/.siphon/config.json"
 DEFAULTS = {
     "version": 1,
-    "data_dir": "~/.feature-picks",
+    "data_dir": "~/.siphon",
     "newsletters": [],            # [{"name": "tldr", "sender_match": "tldrnewsletter"}]
     "intake": {"method": "gmail"},  # gmail | eml_folder | mail_app
     "artifact_url": "",
@@ -19,7 +19,7 @@ DEFAULTS = {
 
 
 def config_path():
-    return os.path.expanduser(os.environ.get("FEATURE_PICKS_CONFIG") or DEFAULT_PATH)
+    return os.path.expanduser(os.environ.get("SIPHON_CONFIG") or DEFAULT_PATH)
 
 
 def load():

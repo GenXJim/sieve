@@ -1,13 +1,13 @@
 ---
-name: feature-picks-daily-review
-description: Daily read-only review of the user's AI newsletters and web sources. Finds new ideas and tools, checks each against what the user already has, and writes proposals and finds to their Feature Picks page. Builds nothing, installs nothing. Use when the user asks for the daily review, "check my newsletters", or on a schedule.
-when_to_use: After feature-picks-setup has written ~/.feature-picks/config.json.
+name: siphon-daily-review
+description: Daily read-only review of the user's AI newsletters and web sources. Finds new ideas and tools, checks each against what the user already has, and writes proposals and finds to their Siphon page. Builds nothing, installs nothing. Use when the user asks for the daily review, "check my newsletters", or on a schedule.
+when_to_use: After siphon-setup has written ~/.siphon/config.json.
 disable-model-invocation: true
 ---
 
-# Feature Picks daily review
+# Siphon daily review
 
-Goal: find ideas in the user's newsletters that could improve how Claude, Codex or their own projects work, and add only genuinely new, checked proposals to their Feature Picks page. The user chooses Implement or Don't there. **You never build anything in this run.**
+Goal: find ideas in the user's newsletters that could improve how Claude, Codex or their own projects work, and add only genuinely new, checked proposals to their Siphon page. The user chooses Implement or Don't there. **You never build anything in this run.**
 
 ## Standing rules (all binding)
 
@@ -22,7 +22,7 @@ Goal: find ideas in the user's newsletters that could improve how Claude, Codex 
 
 ## Setup check
 
-Read `~/.feature-picks/config.json` (or `$FEATURE_PICKS_CONFIG`). If it is missing, stop and tell the user to run `/feature-picks:feature-picks-setup`. Call its values: `newsletters`, `intake`, `artifact_url`, `existing_features_dirs`, `data_dir`. Reference docs: `${CLAUDE_PLUGIN_ROOT}/docs/DATA-MODEL.md` (fields to write) and `${CLAUDE_PLUGIN_ROOT}/docs/SAFETY.md`.
+Read `~/.siphon/config.json` (or `$SIPHON_CONFIG`). If it is missing, stop and tell the user to run `/siphon:siphon-setup`. Call its values: `newsletters`, `intake`, `artifact_url`, `existing_features_dirs`, `data_dir`. Reference docs: `${CLAUDE_PLUGIN_ROOT}/docs/DATA-MODEL.md` (fields to write) and `${CLAUDE_PLUGIN_ROOT}/docs/SAFETY.md`.
 
 ## Steps
 
@@ -40,7 +40,7 @@ Read `~/.feature-picks/config.json` (or `$FEATURE_PICKS_CONFIG`). If it is missi
    - 6c. **Web sources.** Read `<data_dir>/sources.md` and `<data_dir>/web-ledger.json`. For each source fetch only what is newer than its ledger entry. Turn relevant items into finds or proposals, at most 10 new finds a day from these sources. Update `web-ledger.json` per source. If a source fails, note it in `runs.log` and move on.
 7. **Close out.** Add every new issue (subject, date, from) to `ledger.json`. Append one line to `runs.log` (date, issues, articles read, proposals written, finds written). Delete `$W/eml`; keep `parsed`. Update `pending.json`: add the new proposal count to `count`, the number marked `implement` to `implement`, and set `titles` to the titles of up to 3 newest `implement` proposals. Never reset these; the popup clears them.
    - **Inbox cleanup (optional, only if the user turned it on in setup or asks).** For issues older than 14 days, read `proposals`, `picks`, `finds`, `findpicks`. An issue may go to the Trash only if every idea or tool from it is decided and finished; if any is open or you are unsure, keep it. For `gmail`, list the exact threads to the user and use the connector's trash action only after a yes. For `mail_app`, build an id file and run `trash_mail.applescript` in `dry` mode first, check the count, then `trash` mode. Move to Trash only. Never empty it.
-8. **Notify.** Only if at least one new proposal was written, send one line ("N new feature ideas in Feature Picks") if a notification tool is available in your session; otherwise say nothing.
+8. **Notify.** Only if at least one new proposal was written, send one line ("N new feature ideas in Siphon") if a notification tool is available in your session; otherwise say nothing.
 
 ## Done means
 

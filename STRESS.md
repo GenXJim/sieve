@@ -1,12 +1,12 @@
-# Fresh-agent stress run: feature-picks-setup
+# Fresh-agent stress run: siphon-setup
 
-Date: 10 Nov 2026. Task given to a fresh subagent that read only `skills/feature-picks-setup/SKILL.md`: dry-run setup for a pretend user (two newsletters, `eml_folder` intake, one project folder, no publish) inside a scratch home, config path via `FEATURE_PICKS_CONFIG`.
+Date: 10 Nov 2026. Task given to a fresh subagent that read only `skills/siphon-setup/SKILL.md`: dry-run setup for a pretend user (two newsletters, `eml_folder` intake, one project folder, no publish) inside a scratch home, config path via `SIPHON_CONFIG`.
 
 Result: it completed the dry run and produced a valid config and five data files. It guessed or nearly erred on:
 
 | Vague spot (quoted from the first draft) | Fix made |
 | --- | --- |
-| `~` under a scratch home still resolves to the real home; literal `~` in config values unspecified | Rule: store absolute paths; derive defaults from the config's folder when `FEATURE_PICKS_CONFIG` is set |
+| `~` under a scratch home still resolves to the real home; literal `~` in config values unspecified | Rule: store absolute paths; derive defaults from the config's folder when `SIPHON_CONFIG` is set |
 | "Do not guess any answer" vs "default in brackets" | Defaults apply only when the user accepts them; silence means ask again |
 | Newsletter short-name format unspecified | Lowercase slug rule, shown to the user |
 | `eml_folder` existence not checked or created | Offer to create it; empty is fine |

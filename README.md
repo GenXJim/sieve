@@ -1,6 +1,6 @@
-# Feature Picks (Claude Code plugin)
+# Siphon (Claude Code plugin)
 
-AI tools change weekly, and the useful news is buried in a dozen newsletters. Feature Picks reads those newsletters (and a few official changelogs) for you, throws away the noise, and checks each idea against what you already have set up. What is left goes on one private page, one card per idea, with a plain verdict: what it is, what it costs, whether you already have it, and what it would improve.
+AI tools change weekly, and the useful news is buried in a dozen newsletters. Siphon reads those newsletters (and a few official changelogs) for you, throws away the noise, and checks each idea against what you already have set up. What is left goes on one private page, one card per idea, with a plain verdict: what it is, what it costs, whether you already have it, and what it would improve.
 
 You decide with one click per card:
 
@@ -9,7 +9,7 @@ You decide with one click per card:
 
 It runs daily on new items only, remembers what you already ruled on so nothing repeats, and can show a once-a-day popup when new ideas are waiting. Nothing is installed, bought, sent or built without your click.
 
-**Example:** a newsletter mentions a paid tool that turns app captures into store screenshots. Feature Picks reads its public page, finds you have nothing like it, and offers **Build our own**. One click later you have a spec, a working version, and a report of what it checks.
+**Example:** a newsletter mentions a paid tool that turns app captures into store screenshots. Siphon reads its public page, finds you have nothing like it, and offers **Build our own**. One click later you have a spec, a working version, and a report of what it checks.
 
 > **STATUS: DRAFT, UNPUBLISHED.** The owner must approve (1) the MIT licence text and copyright holder in `LICENSE` and the `author` in `.claude-plugin/plugin.json`, and (2) the public release itself, before anything is pushed, listed in a marketplace, or submitted to a directory. Nothing in this repo has been published.
 
@@ -18,7 +18,7 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 | Piece | Where |
 | --- | --- |
 | Skills: setup, daily review, execute, build-own | `skills/` |
-| The picks page (single HTML file) | `page/feature-picks.html` |
+| The picks page (single HTML file) | `page/siphon.html` |
 | Parser, digest, popup, hook installer, Mail.app add-on | `scripts/` |
 | Starter web sources | `sources.example.md` |
 | Data model and safety rules | `docs/` |
@@ -26,9 +26,9 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 
 ## Install and first run
 
-1. Add the plugin from its folder: `claude --plugin-dir /path/to/feature-picks-plugin` (or from a marketplace once one exists).
-2. Run `/feature-picks:feature-picks-setup`. It asks which newsletters to read, how to get the mail, which folders to compare ideas against (default `~/.claude` and `~/.codex`, plus any projects you name), then writes `~/.feature-picks/config.json` after you approve it. It can publish the page as a private artifact on your account, on your yes.
-3. Run `/feature-picks:feature-picks-daily-review`. Open the page, choose, then ask Claude to "execute my picks" (`/feature-picks:feature-picks-execute`).
+1. Add the plugin from its folder: `claude --plugin-dir /path/to/siphon-plugin` (or from a marketplace once one exists).
+2. Run `/siphon:siphon-setup`. It asks which newsletters to read, how to get the mail, which folders to compare ideas against (default `~/.claude` and `~/.codex`, plus any projects you name), then writes `~/.siphon/config.json` after you approve it. It can publish the page as a private artifact on your account, on your yes.
+3. Run `/siphon:siphon-daily-review`. Open the page, choose, then ask Claude to "execute my picks" (`/siphon:siphon-execute`).
 
 ## Intake methods
 
@@ -45,7 +45,7 @@ python3 scripts/install_hook.py --dry-run
 python3 scripts/install_hook.py
 ```
 
-It copies two files to `~/.feature-picks/bin/`, backs up your settings file with a dated name, and adds one `UserPromptSubmit` entry. Remove that entry to uninstall.
+It copies two files to `~/.siphon/bin/`, backs up your settings file with a dated name, and adds one `UserPromptSubmit` entry. Remove that entry to uninstall.
 
 ## Safety
 
