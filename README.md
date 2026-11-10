@@ -1,6 +1,15 @@
 # Feature Picks (Claude Code plugin)
 
-Reads the AI newsletters you subscribe to, checks every idea against what you already have, and puts the survivors on a private page where you choose **Implement**, **Don't** or **Later**. Tools and skills worth a look get their own section with **Try it** (read-only review) and **Build our own** (clean-room rebuild). Nothing is installed, bought, sent or built without your click.
+AI tools change weekly, and the useful news is buried in a dozen newsletters. Feature Picks reads those newsletters (and a few official changelogs) for you, throws away the noise, and checks each idea against what you already have set up. What is left goes on one private page, one card per idea, with a plain verdict: what it is, what it costs, whether you already have it, and what it would improve.
+
+You decide with one click per card:
+
+- **Ideas to build** (changes to your own Claude setup): **Implement**, **Don't** or **Later**. Press **Execute Decision** and Claude builds the ones you chose, then reports on the card.
+- **Tools worth a look**: **Try it** (Claude reads the tool's pages and tells you what it can reach and whether it fits, without installing anything), **Skip**, **Later**, or **Build our own** (Claude writes a behaviour spec from public information, then builds its own version from the spec without ever copying the original).
+
+It runs daily on new items only, remembers what you already ruled on so nothing repeats, and can show a once-a-day popup when new ideas are waiting. Nothing is installed, bought, sent or built without your click.
+
+**Example:** a newsletter mentions a paid tool that turns app captures into store screenshots. Feature Picks reads its public page, finds you have nothing like it, and offers **Build our own**. One click later you have a spec, a working version, and a report of what it checks.
 
 > **STATUS: DRAFT, UNPUBLISHED.** The owner must approve (1) the MIT licence text and copyright holder in `LICENSE` and the `author` in `.claude-plugin/plugin.json`, and (2) the public release itself, before anything is pushed, listed in a marketplace, or submitted to a directory. Nothing in this repo has been published.
 
