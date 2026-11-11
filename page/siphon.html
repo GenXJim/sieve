@@ -139,8 +139,8 @@ article.card[data-pick="own"] { border-color: var(--acc); }
 .ibtop { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: var(--gap); }
 .ibprog { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink-2); margin-right: auto; }
 .ibbtn { min-height: var(--tap); min-width: min-content; }
-/* the Execute buttons keep their place while hidden, so the first approval never reflows the row */
-#inbox .ibtop .ibbtn[hidden] { display: inline-flex !important; visibility: hidden; }
+/* the Execute buttons keep their place while there is nothing to run (class ghost, not the hidden attribute, so they are dressed like every other button all the time), so the first approval never reflows the row */
+#inbox .ibtop .ibbtn.ghost { visibility: hidden; }
 #inbox kbd { font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; margin-left: 8px; border: 1px solid currentColor; border-radius: var(--r-xs); opacity: .85; }
 .iblegend { margin: 0 0 var(--gap); padding: var(--pad-sm); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 .iblegend ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 14px; font-size: 14px; }
@@ -1052,8 +1052,8 @@ input.premium-button-input {
     var root = $("inbox"); if (!root || root.firstChild) return;
     var top = el("div", "ibtop");
     top.appendChild(el("span", "ibprog")).id = "ibProg";
-    var bx = el("button", "askbtn ibbtn", ""); bx.type = "button"; bx.id = "ibExec"; bx.hidden = true; bx.addEventListener("click", function () { bx.disabled = true; execAll(); });
-    var bt = el("button", "askbtn alt ibbtn", ""); bt.type = "button"; bt.id = "ibTools"; bt.hidden = true; bt.addEventListener("click", function () { bt.disabled = true; execFinds(); });
+    var bx = el("button", "askbtn ibbtn", ""); bx.type = "button"; bx.id = "ibExec"; bx.classList.add("ghost"); bx.setAttribute("aria-hidden", "true"); bx.tabIndex = -1; bx.addEventListener("click", function () { bx.disabled = true; execAll(); });
+    var bt = el("button", "askbtn alt ibbtn", ""); bt.type = "button"; bt.id = "ibTools"; bt.classList.add("ghost"); bt.setAttribute("aria-hidden", "true"); bt.tabIndex = -1; bt.addEventListener("click", function () { bt.disabled = true; execFinds(); });
     var bk = ibButton("askbtn alt ibbtn", "Keys", "?", ibToggleLegend); bk.id = "ibKeys"; bk.setAttribute("aria-expanded", "false"); bk.setAttribute("aria-controls", "ibLegend");
     top.appendChild(bx); top.appendChild(bt); top.appendChild(bk); root.appendChild(top);
     var lg = el("div", "iblegend"); lg.id = "ibLegend"; lg.hidden = true; var ul = el("ul");
@@ -1107,14 +1107,16 @@ input.premium-button-input {
     if (pk) pk.parentNode.replaceChild(ibActions(it), pk);
     pr.appendChild(ibReason(it)); ul.appendChild(li); pr.appendChild(ul);
   }
+  /* a button with nothing to do keeps its place but is invisible and out of the tab order and the accessibility tree */
+  function ghost(b, off) { b.classList.toggle("ghost", off); if (off) { b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; } else { b.removeAttribute("aria-hidden"); b.removeAttribute("tabindex"); } }
   function renderInbox() {
     ibBuild();
     if (typingNow()) { dirty = true; return; }
     var q = ibQueue(), box = $("ibRegion"), np = pendingExec().length, nf = pendingFinds().length;
     $("ibProg").textContent = q.length ? (ibDone + 1) + " of " + (q.length + ibDone) : "";
     var bx = $("ibExec"), bt = $("ibTools");
-    bx.hidden = !np; bx.textContent = "Execute " + np + " approved"; bx.disabled = !db || !canWrite || !!writing.__all;
-    bt.hidden = !nf; bt.textContent = "Queue " + nf + " tools to try"; bt.disabled = !db || !canWrite || !!fwriting.__all;
+    ghost(bx, !np); bx.textContent = "Execute " + np + " approved"; bx.disabled = !db || !canWrite || !!writing.__all;
+    ghost(bt, !nf); bt.textContent = "Queue " + nf + " tools to try"; bt.disabled = !db || !canWrite || !!fwriting.__all;
     box.textContent = "";
     railBuild($("ibRail"), q.map(function (it) { return { id: it.id, title: it.data.title, state: "open", cls: "dkv-open", label: it.kind === "p" ? "Idea" : "Tool" }; }), q.length ? q[0].id : null, ibPick,
       "inbox|" + q.map(function (it) { return it.id; }).join(","), "inbox");

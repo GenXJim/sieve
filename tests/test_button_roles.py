@@ -45,11 +45,17 @@ ENUM_JS = """() => {
     else if (ring && grad) role = 'primary';
     else if (ring && !grad && !transparent(s.backgroundColor) && parseFloat(s.borderTopWidth) === 1) role = 'secondary';
     else if (!ring && parseFloat(s.borderTopWidth) === 0 && transparent(s.backgroundColor) && !grad) role = 'quiet';
-    rows.push({ label, role, tag: e.tagName, cls: e.className.toString().replace(/premium-button-static|premium-button/g, '').trim(), h: Math.round(r.height * 10) / 10, radius: s.borderTopLeftRadius,
+    const premium = e.classList.contains('premium-button') || e.hasAttribute('data-premium-button');
+    rows.push({ label, role, premium, tag: e.tagName, cls: e.className.toString().replace(/premium-button-static|premium-button/g, '').trim(), h: Math.round(r.height * 10) / 10, radius: s.borderTopLeftRadius,
       font: [s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing, s.textTransform].join('|'), disabled: !!e.disabled, opacity: s.opacity, cursor: s.cursor, left: r.left, right: r.right });
   });
   return rows;
 }"""
+
+# every primary or secondary button that takes up space in the page, seen or not (a visibility:hidden placeholder counts; one that is
+# display:none, like Stop, is dressed when it is shown and the streaming scenario shows it): the ones without the premium layer
+UNDRESSED_JS = """() => [...document.querySelectorAll('button.askbtn, button.pickbtn')].filter((e) => e.getClientRects().length > 0 && !e.classList.contains('premium-button') && !e.hasAttribute('data-premium-button'))
+  .map((e) => [e.id || e.className, (e.textContent || '').trim().slice(0, 24), e.hasAttribute('hidden'), getComputedStyle(e).visibility])"""
 
 FOCUS_JS = """() => [...document.querySelectorAll('button.premium-button')].filter((e) => !e.disabled && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]')).map((e) => {
   e.focus(); if (document.activeElement !== e) return null; const s = getComputedStyle(e); return [e.textContent.trim().slice(0, 20), s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset]; }).filter(Boolean)"""
@@ -135,10 +141,40 @@ def sc_settings(page):
     tab(page, "Settings")
 
 
+def sc_inbox_nothing_approved(page):
+    tab(page, "Inbox")                                # "Execute 0 approved" and "Queue 0 tools to try" are present but not shown
+
+
+def sc_inbox_after_decisions(page):
+    tab(page, "Inbox")
+    for n, key in enumerate(["i", "u", "i", "l"], 1):
+        page.keyboard.press(key)
+        page.wait_for_function("n => window.__writes.length >= n", arg=n)
+        page.wait_for_timeout(120)
+    page.wait_for_timeout(300)                        # the buttons were rebuilt by each decision
+
+
+def sc_build_streaming(page):
+    page.evaluate("window.__answer = Array(300).fill('word').join(' ')")
+    page.locator("#list details.thread > summary").click()
+    page.locator("#q-P-01").fill("Long one")
+    page.locator("#list details.thread").get_by_role("button", name="Ask", exact=True).click()
+    expect(page.locator("#list details.thread").get_by_role("button", name="Stop")).to_be_visible()
+
+
+def sc_finds_after_decision(page):
+    tab(page, "Worth a look")
+    page.keyboard.press("l")
+    page.wait_for_function("window.__writes.length >= 1")
+    page.wait_for_timeout(300)
+
+
 SCENARIOS = [("build", sc_build, None), ("build-decided-card", sc_build_decided_card, None), ("build-card-after-all-decided", sc_build_end, None),
              ("build-end-screen", sc_build_end_screen, None), ("build-history", sc_build_history, cleared_seed), ("finds", sc_finds, None),
              ("finds-skipped", sc_finds_skipped, None), ("finds-decided", sc_finds_decided, None), ("inbox", sc_inbox, approved_seed),
-             ("settings", sc_settings, None)]
+             ("settings", sc_settings, None),
+             ("inbox-nothing-approved", sc_inbox_nothing_approved, None), ("inbox-after-decisions", sc_inbox_after_decisions, None),
+             ("build-streaming-stop-button", sc_build_streaming, None), ("finds-after-decision", sc_finds_after_decision, None)]
 
 
 @pytest.mark.parametrize("width", [1440, 390])
@@ -159,6 +195,8 @@ def test_every_visible_button_and_summary_has_exactly_one_role_and_the_role_look
             problems.append("%r should be %s but its computed style says %s (%s)" % (r["label"], want[0], r["role"], r["cls"]))
             continue
         role = want[0]
+        if role in ("primary", "secondary") and not r["premium"]:
+            problems.append("%r is %s but has no premium-button class (no ring, hover or press)" % (r["label"], role))
         if role in ("primary", "secondary"):
             if r["h"] != 44 or r["radius"] != "8px":
                 problems.append("%r %s is %spx tall, radius %s" % (r["label"], role, r["h"], r["radius"]))
@@ -176,6 +214,7 @@ def test_every_visible_button_and_summary_has_exactly_one_role_and_the_role_look
         if role != "row" and (r["left"] < -0.5 or r["right"] > width + 0.5):      # queue rows scroll sideways inside their own strip on a phone
             problems.append("%r sits outside the %spx viewport (%s..%s)" % (r["label"], width, r["left"], r["right"]))
     assert problems == [], (name, width, problems)
+    assert page.evaluate(UNDRESSED_JS) == [], (name, width, page.evaluate(UNDRESSED_JS))
     fonts = {r["font"] for r in rows if r["role"] in ("primary", "secondary")}
     assert len(fonts) == 1, fonts                                   # one font for every primary and secondary button
     sw = hscroll(page)
