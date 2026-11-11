@@ -96,7 +96,8 @@ def test_change_from_decided_deletes_pick(load):
 def test_worth_a_look_try_and_execute(load):
     page = load()
     page.get_by_role("button", name="Worth a look (6)").click()
-    assert ids(page) == ["F-01", "F-02", "F-04", "F-05", "F-06"]
+    assert page.locator("#dkRail .dkrow").evaluate_all("els => els.map(e => e.dataset.id)") == ["F-01", "F-02", "F-04", "F-05", "F-06"]   # was: five cards; now five rail rows and one large card
+    expect(page.locator("#list article.card")).to_have_count(1)
     expect(page.locator("#tally")).to_contain_text("5 undecided")
     first = card(page, "F-01")
     first.get_by_role("button", name="Try it", exact=True).click()

@@ -232,7 +232,8 @@ def test_leaving_inbox_restores_other_sections(load):
     expect(page.locator("#list article.card")).to_have_count(1)
     expect(page.locator("#execRow")).to_be_visible()
     page.get_by_role("button", name=re.compile("^Worth a look")).click()
-    expect(page.locator("#list article.card")).to_have_count(5)
+    expect(page.locator("#dkRail .dkrow")).to_have_count(5)   # was: five cards in a list; now five rail rows and one large card
+    expect(page.locator("#list article.card")).to_have_count(1)
     # keys do nothing outside the inbox
     page.keyboard.press("d")
     page.wait_for_timeout(100)

@@ -87,15 +87,18 @@ def test_funnel_svg_has_one_gold_dot_and_a_chrome_funnel(load):
     assert page.locator("#dkFun svg").get_attribute("aria-hidden") == "true"
 
 
-def test_funnel_and_rail_only_on_the_build_tab(load):
+def test_funnel_is_on_every_tab_and_the_rail_on_the_deck_tabs(load):
+    """Was: funnel and rail only on Build ideas. The funnel header is now carried across all four tabs; Worth a look has its own rail."""
     page = load()
     expect(page.locator("#dkFun")).to_be_visible()
     page.get_by_role("button", name=re.compile("^Worth a look")).click()
-    expect(page.locator("#dkFun")).to_be_hidden()
-    expect(page.locator("#dkRail")).to_be_hidden()
-    expect(page.locator("#list article.card")).to_have_count(5)
+    expect(page.locator("#dkFun")).to_be_visible()
+    expect(page.locator("#dkRail")).to_be_visible()
+    expect(page.locator("#dkRail .dkrow")).to_have_count(5)
+    expect(page.locator("#list article.card")).to_have_count(1)
     page.get_by_role("button", name="Settings").click()
     expect(page.locator("#deck")).to_be_hidden()
+    expect(page.locator("#dkFun")).to_be_visible()
     page.get_by_role("button", name="Build ideas").click()
     expect(page.locator("#dkFun")).to_be_visible()
     assert current_id(page) == "P-01"
@@ -282,10 +285,10 @@ def test_keys_are_inert_with_ctrl_meta_or_alt_held(load):
     assert current_id(page) == "P-01"
 
 
-@pytest.mark.parametrize("tab", ["Worth a look", "Inbox", "Settings"])
-def test_deck_keys_do_nothing_on_other_tabs(load, tab):
+def test_deck_keys_do_nothing_on_the_settings_tab(load):
+    """Was parametrized over Worth a look, Inbox and Settings. Worth a look and Inbox now have their own A/L/X/Z/J/K (tests/test_fluid.py); Settings has no decisions."""
     page = load()
-    page.get_by_role("button", name=re.compile("^" + tab)).click()
+    page.get_by_role("button", name="Settings").click()
     before = len(writes(page))
     page.keyboard.press("a"); page.keyboard.press("x"); page.keyboard.press("z"); page.keyboard.press("j")
     page.wait_for_timeout(150)
@@ -364,7 +367,7 @@ def test_deciding_drops_the_gold_dot_and_ticks_the_counter(load):
     page.wait_for_function("window.__dropSeen > 0")
     names = page.evaluate("""() => [getComputedStyle(document.querySelector('#dkFun .dkdot')).animationName,
                                     getComputedStyle(document.querySelector('#dkDone b')).animationName]""")
-    anim = page.evaluate("document.getAnimations().map(a => a.animationName).sort()")
+    anim = page.evaluate("document.getAnimations().map(a => a.animationName).filter(n => n && n.startsWith('dk-')).sort()")   # the card's own short fade and colour eases are not the signature moment
     assert anim == ["dk-drop", "dk-tick"], (names, anim)
     # a second decision plays it again
     page.wait_for_function("!document.getElementById('dkFun').classList.contains('drop')", timeout=3000)

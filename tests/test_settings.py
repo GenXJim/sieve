@@ -32,6 +32,8 @@ def err(page, name):
 
 
 def bg(loc):
+    """The colour once the 150ms ease has finished (the switch now eases between its two colours)."""
+    loc.page.wait_for_timeout(260)
     return loc.evaluate("e => getComputedStyle(e).backgroundColor")
 
 

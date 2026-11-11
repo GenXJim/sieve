@@ -20,6 +20,10 @@ def to_finds(page):
 
 
 def fcard(page, fid):
+    """Worth a look is a deck now: one large card beside a rail. Open the tool from the rail (as a person would), then return its card."""
+    row = page.locator("#dkRail .dkrow[data-id='%s']" % fid)
+    if row.count() and row.get_attribute("aria-current") != "true":
+        row.click()
     return page.locator("#list article.card").filter(has=page.locator(".id", has_text=fid))
 
 
@@ -34,7 +38,8 @@ def finds_page(load, **kw):
 
 
 def ids(page):
-    return page.locator("#list article.card .id").all_inner_texts()
+    """The tools in view, in order: the rail rows (the deck shows one of them as the large card)."""
+    return page.locator("#dkRail .dkrow").evaluate_all("els => els.map(e => e.dataset.id)")
 
 
 def all_proposals_decided(seed):
