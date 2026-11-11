@@ -144,7 +144,7 @@ def test_panel_padding_is_16_and_strips_12_at_phone_width(load):
         assert got and all(p == "12px" for _, p in got), (tab, got)
 
 
-def test_buttons_have_one_height_and_one_radius_and_chips_two_heights(load):
+def test_buttons_have_one_height_and_one_radius_and_chips_one_height(load):
     page = load(viewport={"width": 1440, "height": 900})
     for tab, _ in TABS:
         go(page, tab)
@@ -155,7 +155,7 @@ def test_buttons_have_one_height_and_one_radius_and_chips_two_heights(load):
         tabs = page.evaluate("[...document.querySelectorAll('#sections .chip')].map(e => Math.round(e.getBoundingClientRect().height))")
         assert set(tabs) == {44}, (tab, tabs)
         filt = page.evaluate("[...document.querySelectorAll('#chips .chip')].map(e => Math.round(e.getBoundingClientRect().height))")
-        assert len(set(filt)) <= 1 and (not filt or filt[0] == 36), (tab, filt)
+        assert len(set(filt)) <= 1 and (not filt or filt[0] == 44), (tab, filt)   # was 36: the To decide / All switch now has the tabs' height
 
 
 # ---- contrast -------------------------------------------------------------------------------

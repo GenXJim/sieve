@@ -56,7 +56,7 @@ def open_inbox(page):
 
 # ---- the click -------------------------------------------------------------
 
-def test_button_sits_beside_the_other_three_with_a_neutral_token(load):
+def test_button_sits_beside_the_other_three_with_the_same_look(load):
     page = finds_page(load)
     row = fcard(page, "F-01").locator(".picks")
     names = row.locator("button").all_text_contents()
@@ -64,7 +64,7 @@ def test_button_sits_beside_the_other_three_with_a_neutral_token(load):
     own = row.get_by_role("button", name="Build our own")
     assert own.get_attribute("data-v") == "own"
     bg = lambda loc: loc.evaluate("e => getComputedStyle(e).borderTopColor")
-    assert bg(own) != bg(row.get_by_role("button", name="Try it"))
+    assert bg(own) == bg(row.get_by_role("button", name="Try it"))      # was !=: Build our own had its own gold border; every secondary button now looks the same
     assert page.errors == []
 
 

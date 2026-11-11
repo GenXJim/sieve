@@ -70,9 +70,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip {
   font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--r-pill);
-  background: var(--surface); color: var(--ink-2); cursor: pointer; min-height: 36px;
+  background: var(--surface); color: var(--ink-2); cursor: pointer; min-height: var(--tap);
 }
-#sections .chip { min-height: var(--tap); }
 .chip[aria-pressed="true"] { background: var(--accbg); color: var(--acchi); border-color: var(--acc); }
 .chip:hover { border-color: var(--acc); }
 /* notices float above the page so one appearing never pushes the deck down */
@@ -95,22 +94,15 @@ h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .04
 .card p { margin: 0 0 8px; max-width: 70ch; }
 .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); display: block; margin-bottom: 1px; }
 details { margin: 6px 0; font-size: 14px; }
-summary { cursor: pointer; color: var(--ink-2); min-height: 28px; }
+/* QUIET role (text-style): every summary fold and Remove. Same tap height and radius token as the other roles; no border, no fill. */
+summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); padding: 10px 6px; border-radius: var(--r-md); }
+summary:hover { color: var(--ink); background: color-mix(in srgb, var(--chrome) 6%, transparent); }
 details p, details li { color: var(--ink); }
 details ul { margin: 4px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
 a { color: var(--acchi); }
 .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.pickbtn {
-  font: inherit; font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; min-height: var(--tap); padding: 8px 18px; border-radius: var(--r-md);
-  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
-}
-.pickbtn:hover:not(:disabled) { border-color: var(--acc); }
-.pickbtn[data-v="implement"][aria-pressed="true"] { background: var(--go); border-color: var(--go); color: var(--on-sig); }
-.pickbtn[data-v="dont"][aria-pressed="true"] { background: var(--stop); border-color: var(--stop); color: var(--on-sig); }
-.pickbtn[data-v="later"][aria-pressed="true"] { background: var(--later); border-color: var(--later); color: var(--on-sig); }
-.pickbtn:disabled { opacity: .5; cursor: not-allowed; }
 details.thread { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
-details.thread > summary { color: var(--ink); font-weight: 700; min-height: 36px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+details.thread > summary { color: var(--ink); font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-xs); background: var(--later-bg); color: var(--later); }
 .msg { margin: 8px 0; padding: 8px 10px; border-radius: var(--r-md); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; border: 1px solid var(--line); }
 .msg.user { background: var(--bg); }
@@ -120,18 +112,20 @@ details.thread > summary { color: var(--ink); font-weight: 700; min-height: 36px
 details.thread textarea { display: block; width: 100%; min-height: 72px; font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 10px; resize: vertical; }
 .trow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
 .trow label { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; min-height: 36px; }
-.askbtn { font: inherit; font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; min-height: var(--tap); padding: 8px 18px; border-radius: var(--r-md); border: 1px solid transparent; background: linear-gradient(178deg, var(--metal-hi), var(--metal-mid) 52%, var(--metal-lo)); color: var(--on-metal); cursor: pointer; }
-.askbtn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
-.askbtn.alt { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 700; }
-.askbtn.alt:hover:not(:disabled) { filter: none; border-color: var(--chrome); background: color-mix(in srgb, var(--chrome) 6%, transparent); }
-.askbtn:disabled { opacity: .5; cursor: not-allowed; }
+/* BUTTON ROLES, tokens only. PRIMARY: gold gradient (.askbtn, .pickbtn.pri): Execute Decision, Save settings, Ask, the Implement decision. SECONDARY: ringed dark (.askbtn.alt, .pickbtn): every other action. QUIET: text-style (summary folds, .sremove). Chips (tabs, the To decide / All switch) are navigation. All primary and secondary buttons share one font, 44px height, radius, hover, press, focus ring (from the premium layer) and disabled look. */
+.pickbtn, .askbtn { font: inherit; font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; min-height: var(--tap); padding: 8px 18px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.askbtn:not(.alt), .pickbtn.pri { border-color: transparent; background: linear-gradient(178deg, var(--metal-hi), var(--metal-mid) 52%, var(--metal-lo)); color: var(--on-metal); }
+.pickbtn:hover:not(:disabled), .askbtn:hover:not(:disabled) { transform: translateY(-1px); }
+.askbtn:not(.alt):hover:not(:disabled), .pickbtn.pri:hover:not(:disabled) { filter: brightness(1.12); }
+.askbtn.alt:hover:not(:disabled), .pickbtn:not(.pri):hover:not(:disabled) { border-color: var(--chrome); background: color-mix(in srgb, var(--chrome) 6%, var(--bg)); }
+.pickbtn:active:not(:disabled), .askbtn:active:not(:disabled) { transform: none; filter: brightness(.94); }
+.pickbtn:disabled, .askbtn:disabled { opacity: .5; cursor: not-allowed; }
 .tstatus { font-size: 13px; color: var(--ink-2); min-height: 20px; margin-top: 4px; }
 .picks.decided { align-items: center; gap: 10px 12px; }
 .picks.decided .hint { font-size: 13px; color: var(--ink-2); flex-basis: 100%; max-width: 70ch; }
 .picks.decided .lblq { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 .dv { font-weight: 800; font-size: 15px; padding: 8px 16px; border-radius: var(--r-md); color: var(--on-sig); }
 .dv-own { background: var(--accbg); color: var(--acchi); border: 1px solid var(--acc); }
-.pickbtn[data-v="own"] { border-color: var(--acc); color: var(--acchi); }
 article.card[data-pick="own"] { border-color: var(--acc); }
 .picks.decided details.owndet { flex-basis: 100%; min-width: 0; }
 .picks.decided details.owndet p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -144,7 +138,7 @@ article.card[data-pick="own"] { border-color: var(--acc); }
 #inbox [hidden], #execRow[hidden], ul.list[hidden] { display: none !important; }
 .ibtop { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: var(--gap); }
 .ibprog { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink-2); margin-right: auto; }
-.ibbtn { min-height: var(--tap); min-width: var(--tap); }
+.ibbtn { min-height: var(--tap); min-width: min-content; }
 /* the Execute buttons keep their place while hidden, so the first approval never reflows the row */
 #inbox .ibtop .ibbtn[hidden] { display: inline-flex !important; visibility: hidden; }
 #inbox kbd { font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; margin-left: 8px; border: 1px solid currentColor; border-radius: var(--r-xs); opacity: .85; }
@@ -182,7 +176,7 @@ article.card[data-pick="own"] { border-color: var(--acc); }
 .smut { display: block; color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
 .schip { font-size: 12px; border: 1px solid var(--line); border-radius: var(--r-xs); padding: 2px 8px; color: var(--ink-2); white-space: nowrap; }
 .schip.found { color: var(--go); border-color: var(--go); }
-.sremove { font: inherit; font-size: 13px; min-height: var(--tap); min-width: var(--tap); padding: 0 10px; background: transparent; border: 0; color: var(--stop); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sremove { font: inherit; font-size: 13px; min-height: var(--tap); min-width: var(--tap); padding: 0 10px; border-radius: var(--r-md); background: transparent; border: 0; color: var(--stop); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 label.sw { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); flex: none; cursor: pointer; }
 input.swi { -webkit-appearance: none; appearance: none; position: relative; margin: 0; width: 46px; height: 26px; border-radius: var(--r-pill); background: var(--later-bg); border: 1px solid var(--ink-2); cursor: pointer; }
 input.swi::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--r-pill); background: var(--ink-2); }
@@ -298,7 +292,7 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
 /* Motion: short, purposeful, CSS only. Nothing moves until the first key, tap or click (the page loads still); everything here is inside no-preference; the reduce block below also zeroes anything else. */
 @media (prefers-reduced-motion: no-preference) {
   :root { interpolate-size: allow-keywords; }
-  :root.live :is(.chip, .pickbtn, .askbtn, .dkrow, .sopt, .tag, .dktile, .sremove) { transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease), filter .15s var(--ease), transform .15s var(--ease); }
+  :root.live :is(.chip, .pickbtn, .askbtn, .dkrow, .sopt, .tag, .dktile, .sremove, summary) { transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease), filter .15s var(--ease), transform .15s var(--ease); }
   :root.live .dkglide.ready { transition: transform .2s var(--ease), width .2s var(--ease), height .2s var(--ease); }
   :root.live input.swi { transition: background-color .15s var(--ease), border-color .15s var(--ease); }
   :root.live input.swi::after { transition: transform .15s var(--ease), background-color .15s var(--ease); }
@@ -1100,7 +1094,7 @@ input.premium-button-input {
     var isF = it.kind === "f", row = el("div", "picks ibactions"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + it.data.title);
     var defs = isF ? [["implement", "Try it", "I"], ["dont", "Skip", "D"], ["later", "Later", "L"]] : [["implement", "Implement", "I"], ["dont", "Don't implement", "D"], ["later", "Later", "L"]];
     defs.forEach(function (d) {
-      var b = ibButton("pickbtn ibbtn", d[1], d[2], function () { ibDecide(d[0]); }); b.dataset.v = d[0]; b.disabled = !canWrite || !db; row.appendChild(b);
+      var b = ibButton("pickbtn ibbtn" + (!isF && d[0] === "implement" ? " pri" : ""), d[1], d[2], function () { ibDecide(d[0]); }); b.dataset.v = d[0]; b.disabled = !canWrite || !db; row.appendChild(b);
     });
     if (isF) { var ob = ibButton("pickbtn ibbtn", "Build our own", "B", function () { ibDecide("own"); }); ob.dataset.v = "own"; ob.disabled = !canWrite || !db; row.appendChild(ob); }
     row.appendChild(ibButton("askbtn alt ibbtn", "Skip for now", "S", ibSkip));
@@ -1420,7 +1414,8 @@ input.premium-button-input {
   }
 
   function sendThread(pn) {
-    var q = pn.ta.value.trim(); if (!q || !db || !canWrite || streaming[pn.id]) return;
+    var q = pn.ta.value.trim(); if (!db || !canWrite || streaming[pn.id]) return;
+    if (!q) { pn.st.textContent = "Type a question first."; pn.ta.focus(); return; }
     var id = pn.id, t = threads[id] || { messages: [], needs_code: false };
     var needsCode = pn.chk.checked;
     t = { messages: (t.messages || []).concat([{ role: "user", content: q, at: new Date().toISOString() }]), needs_code: needsCode, updated: new Date().toISOString() };
@@ -1745,7 +1740,7 @@ input.premium-button-input {
     var row = el("div", "picks dkactions"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + p.title);
     var off = !canWrite || !db || !!dkChoice(p.id);
     [["implement", "Implement", "A", "Implement"], ["later", "Later", "L", "Later"], ["dont", "Don't", "X", "Don't implement"]].forEach(function (d) {
-      var b = ibButton("pickbtn", d[1], d[2], function () { dkDecide(d[0]); }); b.dataset.v = d[0]; b.setAttribute("aria-label", d[3]); b.disabled = off; row.appendChild(b);
+      var b = ibButton(d[0] === "implement" ? "pickbtn pri" : "pickbtn", d[1], d[2], function () { dkDecide(d[0]); }); b.dataset.v = d[0]; b.setAttribute("aria-label", d[3]); b.disabled = off; row.appendChild(b);
     });
     var u = ibButton("askbtn alt", "Undo", "Z", dkUndo); u.disabled = !dkStack.length || !db || !canWrite; row.appendChild(u);
     return row;
@@ -1871,10 +1866,25 @@ input.premium-button-input {
   var lastSection = null;
   /* the page loads still: transitions switch on at the first key, tap or click */
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { document.documentElement.classList.add("live"); }, { once: true, capture: true }); });
+  /* a redraw (a saved pick, a runner update) rebuilds the cards; a keyboard user who was on a button stays on it */
+  function focusKey() {
+    var a = document.activeElement; if (!a || a === document.body || !a.closest || /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) return null;
+    var box = a.closest("#deck, #inbox, #hist, #dkFun, #bar"); if (!box) return null;
+    return { box: box.id, id: a.id, tag: a.tagName, text: a.textContent };
+  }
+  function focusBack(k) {
+    var cur = document.activeElement;      /* when the focused button is removed the browser leaves focus on the body or on the region that held it */
+    if (!k || (cur && cur !== document.body && cur.id !== "dkMain" && cur.id !== "ibRegion")) return;
+    var box = $(k.box), t = k.id ? document.getElementById(k.id) : null;
+    if (!t && box) Array.prototype.some.call(box.querySelectorAll(k.tag.toLowerCase()), function (n) { if (n.textContent === k.text && !n.disabled && n.offsetParent !== null) { t = n; return true; } return false; });
+    if (t && !t.disabled && t.focus) t.focus({ preventScroll: true });
+  }
   function render() {
     if (section !== lastSection) { if (lastSection !== null) fxWant("tab"); lastSection = section; }
+    var fk = dkFocus || ibFocus ? null : focusKey();      /* a decision that asked for focus on the card keeps its own say */
     renderCore();
     renderHistory();
+    focusBack(fk);
     fxApply(section === "inbox" ? $("inbox") : section === "settings" ? $("settings") : $("deck"), "tab", section);
   }
   function renderCore() {
