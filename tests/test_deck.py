@@ -106,8 +106,15 @@ def test_funnel_is_on_every_tab_and_the_rail_on_the_deck_tabs(load):
 
 # ---- the deck ------------------------------------------------------------------------------
 
+def show_all(page):
+    """The page opens on To decide; ask for everything on the board with a real click."""
+    page.get_by_role("button", name="All", exact=True).click()
+
+
 def test_rail_has_one_row_per_proposal_and_the_first_undecided_is_current(load):
     page = load()
+    assert rail_ids(page) == ["P-01", "P-02", "P-04", "P-05", "P-06", "P-08"]   # To decide: the two decided ones are not listed
+    show_all(page)
     assert rail_ids(page) == ["P-%02d" % n for n in range(1, 9)]
     cur = page.locator("#dkRail .dkrow[aria-current='true']")
     expect(cur).to_have_count(1)
@@ -160,8 +167,9 @@ def test_key_decides_writes_and_advances(load, key, choice):
     assert (w["op"], w["id"], w["data"]["choice"]) == ("set", "P-01", choice)
     assert set(w["data"]) == {"choice", "at"}
     assert current_id(page) == "P-02"
-    row = page.locator("#dkRail .dkrow[data-id='P-01']")
-    assert row.get_attribute("data-state") == "decided"
+    assert page.locator("#dkRail .dkrow[data-id='P-01']").count() == 0     # decided: it leaves To decide at once
+    show_all(page)
+    assert page.locator("#dkRail .dkrow[data-id='P-01']").get_attribute("data-state") == "decided"
     expect(page.locator("#dkDone")).to_have_text("3 of 8 decided")
     expect(page.locator("#dkLive")).to_have_text(re.compile(r"^Decided .* for P-01\. 5 left\.$"))
 
@@ -223,6 +231,7 @@ def test_undo_button_by_mouse(load):
 
 def test_j_k_and_arrows_move_without_writing(load):
     page = load()
+    show_all(page)
     page.keyboard.press("j")
     assert current_id(page) == "P-02"
     page.keyboard.press("ArrowDown")
@@ -241,6 +250,7 @@ def test_j_k_and_arrows_move_without_writing(load):
 
 def test_decision_keys_do_nothing_on_a_card_already_decided(load):
     page = load()
+    show_all(page)
     page.keyboard.press("j"); page.keyboard.press("j")   # P-03, already Implement
     page.keyboard.press("x")
     page.wait_for_timeout(150)
@@ -340,6 +350,7 @@ def test_undo_from_the_all_decided_screen_brings_the_last_idea_back(load):
 def test_rail_row_opens_a_decided_idea_from_the_end_screen_and_change_still_works(load):
     page = load()
     decide_all(page)
+    show_all(page)
     page.locator("#dkRail .dkrow[data-id='P-07']").click()
     assert current_id(page) == "P-07"
     page.get_by_role("button", name=re.compile("^Change")).click()

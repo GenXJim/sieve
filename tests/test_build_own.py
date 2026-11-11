@@ -27,13 +27,15 @@ def fcard(page, fid):
     return page.locator("#list article.card").filter(has=page.locator(".id", has_text=fid))
 
 
-def fchip(page, name):
-    return page.locator(".chip", has_text=name).first
+def show_all(page):
+    """The page opens on To decide; these tests are about decided cards too, so ask for everything with a real click."""
+    page.get_by_role("button", name="All", exact=True).click()
 
 
 def finds_page(load, **kw):
     page = load(mutate=kw.pop("mutate", None), **kw)
     to_finds(page)
+    show_all(page)
     return page
 
 
@@ -103,7 +105,6 @@ def test_each_status_renders_its_text(load, fid, text):
 
 def test_built_status_renders_under_decided(load):
     page = finds_page(load, mutate=use_own)
-    fchip(page, "Decided (1)").click()
     expect(fcard(page, "F-04").locator(".picks.decided")).to_contain_text("Built")
     expect(fcard(page, "F-04").locator(".picks.decided")).not_to_contain_text("Queued.")
 
@@ -119,7 +120,6 @@ def test_proposal_and_note_render(load):
 
 def test_own_spec_is_inside_a_details(load):
     page = finds_page(load, mutate=use_own)
-    fchip(page, "Decided (1)").click()
     d = fcard(page, "F-04").locator("details", has=page.locator("summary", has_text="The spec we are building from"))
     expect(d).to_have_count(1)
     expect(d.locator("p")).to_be_hidden()
@@ -153,7 +153,6 @@ def test_change_enabled_until_building_or_built(load, fid, enabled):
 
 def test_change_is_disabled_when_built(load):
     page = finds_page(load, mutate=use_own)
-    fchip(page, "Decided (1)").click()
     expect(fcard(page, "F-04").get_by_role("button", name="Change")).to_be_disabled()
 
 
@@ -166,46 +165,26 @@ def test_change_deletes_the_pick_while_queued(load):
     expect(fcard(page, "F-01").get_by_role("button", name="Build our own")).to_be_visible()
 
 
-# ---- list, chips, tally -----------------------------------------------------
+# ---- list and the To decide / All switch -----------------------------------------------------
 
-def test_built_leaves_the_main_list_and_counts_under_decided(load):
+def test_built_is_not_to_decide_and_stays_under_all(load):
     page = finds_page(load, mutate=use_own)
-    assert ids(page) == ["F-01", "F-02", "F-03", "F-05", "F-06"]
-    expect(fchip(page, "Decided (1)")).to_be_visible()
-    fchip(page, "Decided (1)").click()
-    assert ids(page) == ["F-04"]
+    assert ids(page) == ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06"]    # All lists everything, the built F-04 included
+    page.get_by_role("button", name=re.compile("^To decide")).click()
+    assert ids(page) == ["F-06"]
 
 
-def test_queued_and_building_stay_in_the_main_list(load):
+def test_queued_and_building_stay_under_all(load):
     page = finds_page(load, mutate=use_own)
     for fid in ["F-01", "F-02", "F-03", "F-05"]:
         assert fid in ids(page)
 
 
-def test_building_our_own_chip_counts_unbuilt_picks_and_filters(load):
+def test_to_decide_count_ignores_own_picks_and_drops_when_the_last_one_is_decided(load):
     page = finds_page(load, mutate=use_own)
-    chip = fchip(page, "Building our own (4)")
-    expect(chip).to_be_visible()
-    chip.click()
-    assert ids(page) == ["F-01", "F-02", "F-03", "F-05"]
-    expect(chip).to_have_attribute("aria-pressed", "true")
-
-
-def test_chip_count_drops_when_a_pick_becomes_built(load):
-    page = finds_page(load, mutate=use_own)
+    expect(page.get_by_role("button", name=re.compile("^To decide"))).to_have_text("To decide (1)")
     fcard(page, "F-06").get_by_role("button", name="Build our own").click()
-    expect(fchip(page, "Building our own (5)")).to_be_visible()
-
-
-def test_chip_absent_when_no_own_picks(load):
-    page = finds_page(load)
-    expect(page.locator(".chip", has_text="Building our own")).to_have_count(0)
-
-
-def test_tally_does_not_call_an_own_pick_undecided(load):
-    page = finds_page(load, mutate=use_own)
-    expect(page.locator("#tally")).to_contain_text("1 undecided")
-    expect(page.locator("#tally")).to_contain_text("5 build our own")
+    expect(page.get_by_role("button", name=re.compile("^To decide"))).to_have_text("To decide (0)")
 
 
 # ---- Execute Decision ignores own picks -------------------------------------
@@ -336,10 +315,9 @@ def test_no_horizontal_scroll_at_375(load):
         seed["findpicks"]["F-03"]["own_note"] = "n" * 250
     page = finds_page(load, viewport={"width": 375, "height": 800}, mutate=long)
     no_hscroll(page)
-    fchip(page, "Decided (1)").click()
     fcard(page, "F-04").locator("summary", has_text="The spec we are building from").click()
     no_hscroll(page)
-    fchip(page, "All").click()
+    page.get_by_role("button", name=re.compile("^To decide")).click()
     no_hscroll(page)
     page2 = load(viewport={"width": 375, "height": 800})
     to_finds(page2)
@@ -394,11 +372,10 @@ def test_inbox_button_is_readable_in_dark(load):
 
 def test_skipped_card_offers_build_our_own_without_pressing_change(load):
     page = finds_page(load)
-    page.locator(".chip", has_text="Skipped").first.click()
-    cards = page.locator("#list article.card")
-    assert cards.count() >= 1
-    card = cards.first
+    page.locator("#dkRail .dkrow[data-id='F-03']").click()      # F-03 is the skipped tool in the fixture
+    card = page.locator("#list article.card").first
     fid = card.locator(".id").inner_text()
+    assert fid == "F-03"
     redo = card.locator(".redecide")
     assert redo.get_by_role("button").all_text_contents() == ["Try it", "Later", "Build our own"]
     redo.get_by_role("button", name="Build our own").click()

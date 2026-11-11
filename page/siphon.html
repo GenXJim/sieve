@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-/* Layout: a triage ledger. Sticky tally bar over a single column of decision cards; the three buttons are the page's only loud element. */
+/* Layout: a triage ledger. Sticky bar over a single column of decision cards; the three buttons are the page's only loud element. */
 :root {
   color-scheme: dark;
   --bg: #08080A; --surface: #0F0F12; --surface-2: #141417;
@@ -46,9 +46,13 @@ h1 { font-family: var(--display); text-transform: uppercase; color: var(--acchi)
   border-bottom: 1px solid var(--line); padding-block: 10px;
 }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.tally { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; font-family: var(--mono); font-size: 13px; }
-.tally b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.t-go b { color: var(--go); } .t-stop b { color: var(--stop); } .t-later b { color: var(--later); }
+.barrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.barrow .chips { margin-top: 0; }
+/* the one two-option switch: To decide / All */
+.seg { flex-wrap: nowrap; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); }
+.seg:empty { display: none; }
+.seg .chip { border-color: transparent; background: transparent; }
+.seg .chip[aria-pressed="true"] { background: var(--accbg); color: var(--acchi); border-color: var(--acc); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip {
   font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--r-pill);
@@ -259,6 +263,10 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
 }
 @media (max-width: 759px) {
   :root { --pad-lg: 16px; }
+  /* the tabs and the switch wrap together, so the switch can sit beside the last tab */
+  #sections { display: contents; }
+  .barrow { gap: 8px 6px; }
+  .seg { margin-left: auto; }
   #execMsg { flex-basis: 100%; }
   .ibtop .ibprog { order: 1; } .ibtop #ibKeys { order: 2; } .ibtop #ibExec, .ibtop #ibTools { order: 3; flex: 1 1 40%; }
   .chk { flex-basis: 100%; margin-left: 0; }
@@ -383,12 +391,10 @@ input.premium-button-input {
 <div class="wrap">
   <header>
     <h1>Siphon</h1>
-    <p class="sub">Ideas from your AI newsletters, each checked against what Claude, Codex and your own projects already do. Choose Implement, Don't or Later. Tell Claude "execute my picks" and it builds the Implement ones. Open Discuss on any card to ask a follow-up about just that idea; your list and picks stay as they are.</p>
+    <p class="sub">AI newsletter ideas, checked against your setup.</p>
   </header>
   <div class="bar" id="bar">
-    <div class="chips" id="sections"></div>
-    <div class="tally" id="tally" aria-live="polite"></div>
-    <div class="chips" id="chips"></div>
+    <div class="barrow"><div class="chips" id="sections"></div><div class="chips seg" id="chips"></div></div>
     <div class="trow" id="execRow"><button class="askbtn" id="execAll" type="button" disabled>Execute Decision</button><button class="askbtn alt" id="dontAll" type="button" disabled>Don't implement the rest</button><span class="tstatus" id="execMsg" role="status"></span></div>
   </div>
   <div id="notice"></div>
@@ -577,7 +583,7 @@ input.premium-button-input {
 (function () {
   var proposals = {}, picks = {}, canWrite = true, loaded = false, dbReady = false;
   var threads = {}, panels = {}, streaming = {}, saving = {}, sampleFn = null, dirty = false;
-  var filter = { target: "all", view: "all" };
+  var filter = { target: "all", view: "undecided" };
   var db = null;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -596,31 +602,17 @@ input.premium-button-input {
   /* recommended-to-implement cards first, then the ones not recommended; each group keeps its own order */
   function grp(p) { return p.recommend === "implement" ? 0 : 1; }
 
-  /* hold room for the one thing that can still appear (the Build our own count and chip) so the first one never pushes the deck down */
-  function reserve(node, mkExtra, beforeLast, skip) {
-    node.style.minHeight = ""; if (skip || !node.firstChild || !node.clientWidth) return;
-    var pr = node.cloneNode(true); pr.removeAttribute("id"); pr.setAttribute("aria-hidden", "true"); pr.setAttribute("inert", "");
-    pr.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;width:" + node.clientWidth + "px"; if (beforeLast) pr.insertBefore(mkExtra(), pr.lastChild); else pr.appendChild(mkExtra());
-    node.parentNode.appendChild(pr); var h = Math.ceil(pr.getBoundingClientRect().height); node.parentNode.removeChild(pr);
-    if (h > Math.ceil(node.getBoundingClientRect().height)) node.style.minHeight = h + "px";
-  }
-  function renderTally() {
-    $("tally").style.minHeight = "";
-    var all = Object.keys(proposals), c = { implement: 0, dont: 0, later: 0 }, und = 0;
-    all.forEach(function (id) { var k = picks[id] && picks[id].choice; if (k && c[k] != null) c[k]++; else und++; });
-    var t = $("tally"); t.textContent = "";
-    [["t-go", c.implement, "to implement"], ["t-stop", c.dont, "won't implement"], ["t-later", c.later, "later"], ["", und, "undecided"]].forEach(function (r) {
-      var s = el("span", r[0]); s.appendChild(el("b", "", r[1])); s.appendChild(document.createTextNode(" " + r[2])); t.appendChild(s);
+  /* the one switch above the deck: what still needs a decision, or everything on the board. n is the count shown in the first label. */
+  function renderSwitch(on, n, set) {
+    var box = $("chips"); box.textContent = ""; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Show");
+    [["undecided", "To decide (" + n + ")"], ["all", "All"]].forEach(function (v) {
+      var b = el("button", "chip", v[1]); b.type = "button"; b.setAttribute("aria-pressed", on === v[0] ? "true" : "false");
+      b.addEventListener("click", function () { set(v[0]); }); box.appendChild(b);
     });
   }
-
   function renderChips() {
-    var box = $("chips"); box.textContent = ""; box.style.minHeight = "";
-    var targets = ["all"]; Object.keys(proposals).forEach(function (id) { var t = proposals[id].target; if (t && targets.indexOf(t) < 0) targets.push(t); });
-    var views = [["all", "All"], ["rec-implement", "Recommended: implement"], ["rec-dont", "Recommended: don't"], ["undecided", "Undecided"], ["picked", "Decided (" + decidedCount() + ")"], ["paywalled", "Paywalled"], ["waiting", "Waiting on Claude Code"], ["declined", "Declined"]];
-    function chip(label, on, fn) { var b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", fn); box.appendChild(b); }
-    views.forEach(function (v) { chip(v[1], filter.view === v[0], function () { filter.view = v[0]; render(); }); });
-    targets.forEach(function (t) { chip(t === "all" ? "Any target" : t, filter.target === t, function () { filter.target = t; render(); }); });
+    var n = Object.keys(proposals).filter(function (id) { return !dkChoice(id); }).length;
+    renderSwitch(filter.view, n, function (v) { filter.view = v; render(); });
   }
 
   function pickRow(p) {
@@ -735,11 +727,10 @@ input.premium-button-input {
   }
 
   /* ---- Worth a look: tools, skills and commands found in the newsletters ---- */
-  var section = "build", finds = {}, findpicks = {}, fview = "all", fwriting = {};
+  var section = "build", finds = {}, findpicks = {}, fview = "undecided", fwriting = {};
   var fSel = null, fIdx = 0, fStack = [], fPend = {};
   var FNAMES = { "try": "Try it", skip: "Skip", later: "Later", own: "Build our own" };
   var OWN_TEXT = { spec: "Writing a clean-room spec", building: "Building our version", built: "Built", failed: "Build failed" };
-  function ownOpen(k) { return !!k && k.choice === "own" && k.own_status !== "built"; }
   function renderSections() {
     var box = $("sections"); box.textContent = "";
     var nf = Object.keys(finds).length;
@@ -748,17 +739,10 @@ input.premium-button-input {
       b.addEventListener("click", function () { section = s[0]; render(); }); box.appendChild(b);
     });
   }
-  var BTN_HINT = { "try": "Read-only review. Nothing is installed or run.", skip: "Hide it. You can bring it back from Skipped.", later: "Keep it, decide another day.", own: "Starts a build now: spec from public pages, then our own version. No install, no spend." };
-  function findHidden(id) { var k = findpicks[id] || {}; if (id in fPend) k = fPend[id] ? { choice: fPend[id] } : {}; return k.choice === "skip" || (k.choice === "try" && !!k.result) || (k.choice === "own" && k.own_status === "built"); }
+  var BTN_HINT = { "try": "Read-only review. Nothing is installed or run.", skip: "Set it aside. You can bring it back from All.", later: "Keep it, decide another day.", own: "Starts a build now: spec from public pages, then our own version. No install, no spend." };
   function findVisible(f) {
-    var pick = findpicks[f.id] && findpicks[f.id].choice;
-    if (fview === "decided") return findHidden(f.id);
-    if (fview === "undecided") return !pick;
-    if (fview === "free") return !!(f.cost && f.cost.model === "free") && !findHidden(f.id);
-    if (fview === "own") return ownOpen(findpicks[f.id]);
-    if (fview === "try") return pick === "try";
-    if (fview === "skip") return pick === "skip";
-    return !findHidden(f.id);
+    if (fview === "undecided") return !fChoice(f.id) || f.id === fSel;   /* the one in front stays until you move on, so a click shows its outcome */
+    return true;
   }
   function setFindPick(id, choice, row) {
     if (!db || fwriting[id]) return; fwriting[id] = true;
@@ -923,28 +907,16 @@ input.premium-button-input {
   }
   function renderFinds() {
     fSync();
-    var all = Object.keys(finds), c = { "try": 0, skip: 0, later: 0, own: 0 }, und = 0;
-    all.forEach(function (id) { var k = findpicks[id] && findpicks[id].choice; if (k && c[k] != null) c[k]++; else und++; });
-    var t = $("tally"); t.textContent = "";
-    [["t-go", c["try"], "to try"], ["t-stop", c.skip, "skipped"], ["t-later", c.later, "later"], ["", und, "undecided"]].concat(c.own ? [["", c.own, "build our own"]] : []).forEach(function (r) {
-      var s = el("span", r[0]); s.appendChild(el("b", "", r[1])); s.appendChild(document.createTextNode(" " + r[2])); t.appendChild(s);
-    });
-    var box = $("chips"); box.textContent = "";
-    var nOwn = all.filter(function (id) { return ownOpen(findpicks[id]); }).length;
-    [["all", "All"], ["undecided", "Undecided"], ["free", "Free only"], ["try", "To try"], ["skip", "Skipped"]].concat(nOwn ? [["own", "Building our own (" + nOwn + ")"]] : []).concat([["decided", "Decided (" + all.filter(findHidden).length + ")"]]).forEach(function (v) {
-      var b = el("button", "chip", v[1]); b.type = "button"; b.setAttribute("aria-pressed", fview === v[0] ? "true" : "false");
-      b.addEventListener("click", function () { fview = v[0]; fSel = null; fxWant("card"); render(); }); box.appendChild(b);
-    });
+    var all = Object.keys(finds);
+    renderSwitch(fview, all.filter(function (id) { return !fChoice(id); }).length, function (v) { fview = v; fSel = null; fxWant("card"); render(); });
     $("execRow").hidden = false; renderFindExec();
-    reserve($("tally"), function () { var s = el("span"); s.appendChild(el("b", "", 99)); s.appendChild(document.createTextNode(" build our own")); return s; }, false, !!c.own);
-    reserve($("chips"), function () { var b = el("button", "chip", "Building our own (99)"); b.type = "button"; return b; }, true, nOwn > 0);
     var items = fItems(), cur = fCur(items), list = $("list");
     list.textContent = ""; $("dkEnd").textContent = ""; $("dkEnd").hidden = true;
     railBuild($("dkRail"), fRailItems(items), cur && cur.id, function (id) { fSel = id; fxWant("card"); dkFocus = true; render(); }, "finds|" + fview + "|" + items.map(function (f) { return f.id; }).join(","), "finds|" + fview);
     if (cur) list.appendChild(findCard(cur));
     var e = $("empty");
     if (!all.length) { e.hidden = false; e.textContent = "Nothing here yet. The daily check adds tools, skills and commands worth a look from your newsletters."; }
-    else if (!items.length) { e.hidden = false; e.textContent = "Nothing matches this filter."; }
+    else if (!items.length) { e.hidden = false; e.textContent = fview === "undecided" ? "Nothing left to decide here. Switch to All to see what you decided." : "Nothing to show."; }
     else e.hidden = true;
     var art = list.querySelector("article.card"); if (art && cur) fxApply(art, "card", "finds:" + cur.id);
     var every = Object.keys(finds).map(function (k) { return finds[k]; }).sort(function (a, b) { return rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
@@ -1045,7 +1017,7 @@ input.premium-button-input {
   function ibToggle() {
     var on = section === "inbox", st = section === "settings";
     $("inbox").hidden = !on; $("settings").hidden = !st; $("list").hidden = on || st; $("deck").hidden = on || st; $("bar").classList.toggle("flow", section === "build" || section === "finds");
-    if (on || st) { $("empty").hidden = true; $("execRow").hidden = true; $("chips").textContent = ""; $("tally").textContent = ""; $("chips").style.minHeight = ""; $("tally").style.minHeight = ""; $("list").textContent = ""; }
+    if (on || st) { $("empty").hidden = true; $("execRow").hidden = true; $("chips").textContent = ""; $("list").textContent = ""; }
   }
   function ibKbd(k) { var n = el("kbd", "", k); n.setAttribute("aria-hidden", "true"); return n; }
   function ibButton(cls, label, key, fn) {
@@ -1551,17 +1523,7 @@ input.premium-button-input {
   function dkTyping() { var a = document.activeElement; return !!(a && a.closest && a.closest("details.thread") && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")); }
   function dkPass(p) {
     var pick = dkChoice(p.id);
-    if (filter.target !== "all" && p.target !== filter.target) return false;
-    switch (filter.view) {
-      case "rec-implement": return p.recommend === "implement";
-      case "rec-dont": return p.recommend === "dont";
-      case "undecided": return !pick;
-      case "paywalled": return p.paywalled === "yes";
-      case "waiting": return isWaiting(p.id);
-      case "declined": return pick === "dont";
-      case "picked": return !!pick;
-    }
-    return true;
+    return filter.view === "all" || !pick;
   }
   function dkList() {
     return Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(dkPass).sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
@@ -1822,7 +1784,7 @@ input.premium-button-input {
     var e = $("empty");
     if (!dbReady) { e.hidden = false; return; }
     if (!Object.keys(proposals).length && loaded) { e.hidden = false; e.textContent = "No proposals yet. Claude adds them after each newsletter sweep."; }
-    else if (!list.length) { e.hidden = false; e.textContent = "Nothing matches these filters."; }
+    else if (!list.length && !end) { e.hidden = false; e.textContent = "Nothing to show here."; }
     else e.hidden = true;
     var art = listEl.querySelector("article.card");
     if (end) fxApply(endEl.firstChild, "card", "build:end"); else if (art && cur) fxApply(art, "card", "build:" + cur.id);
@@ -1847,7 +1809,7 @@ input.premium-button-input {
     if (section === "inbox") { renderInbox(); return; }
     if (section === "finds") { renderFinds(); return; }
     $("execRow").hidden = false; $("dontAll").hidden = false;
-    renderTally(); renderChips(); renderExec();
+    renderChips(); renderExec();
     if (dkTyping()) { dirty = true; return; }
     renderDeck();
   }

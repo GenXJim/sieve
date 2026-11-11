@@ -14,15 +14,23 @@ def card(page, pid):
 
 
 def chip(page, name):
-    return page.locator(".chip", has_text=name).first
+    return page.locator("#chips .chip", has_text=name).first
+
+
+def show_all(page):
+    """The page opens on To decide; ask for everything on the board with a real click."""
+    page.get_by_role("button", name="All", exact=True).click()
 
 
 def test_list_loads_recommended_first(load):
     page = load()
-    # deck: the rail lists every proposal (decided ones muted); the card on screen is the first undecided
-    assert page.locator("#dkRail .dkrow").evaluate_all("els => els.map(e => e.dataset.id)") == ["P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-07", "P-08"]
+    # deck: the rail lists what is still to decide; the card on screen is the first of them. All shows every proposal.
+    rail = lambda: page.locator("#dkRail .dkrow").evaluate_all("els => els.map(e => e.dataset.id)")
+    assert rail() == ["P-01", "P-02", "P-04", "P-05", "P-06", "P-08"]
     assert ids(page) == ["P-01"]
-    expect(page.locator("#tally")).to_contain_text("6 undecided")
+    expect(chip(page, "To decide")).to_have_text("To decide (6)")
+    show_all(page)
+    assert rail() == ["P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-07", "P-08"]
     expect(page.locator("#empty")).to_be_hidden()
     assert page.errors == []
     assert page.blocked, "the fonts request should have been attempted and blocked"
@@ -32,14 +40,15 @@ def test_list_loads_recommended_first(load):
 
 def test_implement_writes_and_moves_to_decided(load):
     page = load()
-    expect(chip(page, "Decided (2)")).to_be_visible()   # the chip now counts every decision, as the header does
+    expect(chip(page, "To decide")).to_have_text("To decide (6)")
     card(page, "P-01").get_by_role("button", name="Implement", exact=True).click()
     page.wait_for_function("window.__writes.length >= 1")
     w = writes(page, "picks")[-1]
     assert (w["op"], w["id"], w["data"]["choice"]) == ("set", "P-01", "implement")
     assert ids(page) == ["P-02"]   # the deck advances to the next undecided idea
-    expect(chip(page, "Decided (3)")).to_be_visible()
-    chip(page, "Decided (3)").click()
+    expect(chip(page, "To decide")).to_have_text("To decide (5)")
+    show_all(page)
+    page.locator("#dkRail .dkrow[data-id='P-01']").click()
     c = card(page, "P-01")
     expect(c).to_contain_text("Your decision")
     expect(c.get_by_role("button", name=re.compile("^Change"))).to_be_visible()
@@ -57,6 +66,7 @@ def test_execute_decision_requests_build(load):
     assert w["data"]["choice"] == "implement" and w["data"]["exec"] == "requested"
     expect(page.locator("#execAll")).to_have_text("Execute Decision")
     expect(page.locator("#execAll")).to_be_disabled()
+    show_all(page)
     page.locator("#dkRail .dkrow[data-id='P-01']").click()   # the deck had moved on to P-02
     expect(card(page, "P-01")).to_contain_text("Queued to build")
 
@@ -81,7 +91,7 @@ def test_dont_rest_bulk_and_caught_up(load):
 
 def test_change_from_decided_deletes_pick(load):
     page = load()
-    chip(page, "Decided (2)").click()
+    show_all(page)
     page.locator("#dkRail .dkrow[data-id='P-07']").click()   # the deck opens on the first decided idea; pick P-07
     c = card(page, "P-07")
     expect(c).to_contain_text("Your decision")
@@ -89,8 +99,8 @@ def test_change_from_decided_deletes_pick(load):
     page.wait_for_function("window.__writes.length >= 1")
     w = writes(page, "picks")[-1]
     assert (w["op"], w["id"]) == ("delete", "P-07")
-    expect(chip(page, "Decided (1)")).to_be_visible()
-    expect(card(page, "P-07")).to_have_count(0)
+    expect(chip(page, "To decide")).to_have_text("To decide (7)")
+    expect(card(page, "P-07").get_by_role("button", name="Implement", exact=True)).to_be_visible()   # was: it left the Decided filter; under All it stays and offers the choices again
 
 
 def test_worth_a_look_try_and_execute(load):
@@ -98,7 +108,7 @@ def test_worth_a_look_try_and_execute(load):
     page.get_by_role("button", name="Worth a look (6)").click()
     assert page.locator("#dkRail .dkrow").evaluate_all("els => els.map(e => e.dataset.id)") == ["F-01", "F-02", "F-04", "F-05", "F-06"]   # was: five cards; now five rail rows and one large card
     expect(page.locator("#list article.card")).to_have_count(1)
-    expect(page.locator("#tally")).to_contain_text("5 undecided")
+    expect(chip(page, "To decide")).to_have_text("To decide (5)")
     first = card(page, "F-01")
     first.get_by_role("button", name="Try it", exact=True).click()
     page.wait_for_function("window.__writes.length >= 1")

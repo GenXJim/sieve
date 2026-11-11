@@ -236,6 +236,7 @@ def test_contrast_holds_on_decided_and_hover_states(load, mode):
     # a Don't, a Later and an Implement shown on the deck, then the end screen
     for key in ["x", "l", "a"]:
         page.keyboard.press(key)
+    page.get_by_role("button", name="All", exact=True).click()   # decided ideas leave To decide; All is where they are looked at
     for pid in ["P-02", "P-03", "P-07"]:
         page.locator("#dkRail .dkrow[data-id='%s']" % pid).click()
         page.wait_for_timeout(250)
@@ -595,7 +596,7 @@ def test_keys_on_worth_a_look_decide_advance_undo_and_move(load):
     assert (w["op"], w["id"]) == ("delete", "F-05")
     assert cur() == "F-05"
     page.keyboard.press("k")
-    assert cur() == "F-02"            # F-04 was skipped and left the list, so K from F-05 lands on F-02
+    assert cur() == "F-05"            # F-01, F-02 and F-04 are decided and have left To decide, so F-05 is the first one and K stops there
     n = len(writes(page))
     page.keyboard.press("j"); page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp")
     page.wait_for_timeout(150)
