@@ -46,6 +46,20 @@ h1 { font-family: var(--display); text-transform: uppercase; color: var(--acchi)
   border-bottom: 1px solid var(--line); padding-block: 10px;
 }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+/* History: what Execute cleared off the board. Collapsed, read-only apart from Decide again. */
+.hist { margin: var(--gap) 0 0; padding: 0 var(--pad-sm); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
+.hist[hidden] { display: none; }
+.hist > summary { display: flex; align-items: center; min-height: var(--tap); font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.hlist { list-style: none; margin: 0; padding: 0 0 var(--pad-sm); }
+.hrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+.hid { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.htitle { color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.hdate { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.hnote { grid-column: 2 / -1; margin: 0; font-size: 13px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.hnote b { margin-right: 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.hact { grid-column: 2 / -1; margin-top: 4px; }
+.hspec { grid-column: 2 / -1; margin: 2px 0 0; }
+.hspec p { margin: 4px 0 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 .barrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .barrow .chips { margin-top: 0; }
 /* the one two-option switch: To decide / All */
@@ -430,6 +444,7 @@ input.premium-button-input {
     <div class="sr" id="dkLive" aria-live="polite" aria-atomic="true"></div>
   </div>
   <p class="empty" id="empty">Loading proposals. Each card will show what a feature does, what it improves, whether something like it already exists, and where the idea came from.</p>
+  <details class="hist" id="hist" hidden><summary></summary><ul class="hlist"></ul></details>
   <p class="feedback" id="feedback" hidden>Tried Siphon? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
 </div>
 
@@ -598,7 +613,19 @@ input.premium-button-input {
 
   function rank(p) { return typeof p.rank === "number" ? p.rank : 9999; }
   /* a proposal counts as decided once it has a choice, including a decision still being saved */
-  function decidedCount() { return Object.keys(proposals).filter(function (id) { return !!dkChoice(id); }).length; }
+  function decidedCount() { return boardP().filter(function (id) { return !!dkChoice(id); }).length; }
+  /* The board is what is still in play. Pressing Execute adds cleared_at to the Don't and Later picks; an Implement pick leaves when its build is finished, a tool when its review or build is. Nothing is deleted: cleared items are listed under History. */
+  var clearing = {}, fclearing = {}, P_FINISHED = { done: 1, partial: 1, failed: 1 };
+  function pCleared(id) { var k = picks[id]; return !!(k && k.choice && (k.cleared_at || clearing[id] || (k.choice === "implement" && P_FINISHED[k.exec] === 1))); }
+  function fCleared(id) { var k = findpicks[id]; return !!(k && k.choice && (k.cleared_at || fclearing[id] || (k.choice === "try" && k.result) || (k.choice === "own" && k.own_status === "built"))); }
+  function boardP() { return Object.keys(proposals).filter(function (id) { return !pCleared(id); }); }
+  function boardF() { return Object.keys(finds).filter(function (id) { return !fCleared(id); }); }
+  /* the picks that Execute clears: every Don't and Later still on the board, each carried over with cleared_at added */
+  function clearable(coll, store, known, flags, now) {
+    return Object.keys(store).filter(function (id) { var k = store[id]; return known[id] && k && (k.choice === (coll === "picks" ? "dont" : "skip") || k.choice === "later") && !k.cleared_at; }).map(function (id) {
+      var d = JSON.parse(JSON.stringify(store[id])); d.cleared_at = now; flags[id] = true; return { id: id, data: d };
+    });
+  }
   /* recommended-to-implement cards first, then the ones not recommended; each group keeps its own order */
   function grp(p) { return p.recommend === "implement" ? 0 : 1; }
 
@@ -733,7 +760,7 @@ input.premium-button-input {
   var OWN_TEXT = { spec: "Writing a clean-room spec", building: "Building our version", built: "Built", failed: "Build failed" };
   function renderSections() {
     var box = $("sections"); box.textContent = "";
-    var nf = Object.keys(finds).length;
+    var nf = boardF().length;
     [["build", "Build ideas"], ["finds", "Worth a look" + (nf ? " (" + nf + ")" : "")], ["inbox", "Inbox (" + ibQueue().length + ")"], ["settings", "Settings"]].forEach(function (s) {
       var b = el("button", "chip", s[1]); b.type = "button"; b.setAttribute("aria-pressed", section === s[0] ? "true" : "false");
       b.addEventListener("click", function () { section = s[0]; render(); }); box.appendChild(b);
@@ -741,6 +768,7 @@ input.premium-button-input {
   }
   var BTN_HINT = { "try": "Read-only review. Nothing is installed or run.", skip: "Set it aside. You can bring it back from All.", later: "Keep it, decide another day.", own: "Starts a build now: spec from public pages, then our own version. No install, no spend." };
   function findVisible(f) {
+    if (fCleared(f.id)) return false;
     if (fview === "undecided") return !fChoice(f.id) || f.id === fSel;   /* the one in front stays until you move on, so a click shows its outcome */
     return true;
   }
@@ -847,13 +875,15 @@ input.premium-button-input {
   function execFinds() {
     if (!db || fwriting.__all) return;
     var ids = pendingFinds(); if (!ids.length) return;
-    fwriting.__all = true; renderFindExec();
-    var now = new Date().toISOString();
+    fwriting.__all = true;
+    var now = new Date().toISOString(), clr = clearable("findpicks", findpicks, finds, fclearing, now);
+    renderFindExec(); render();
     Promise.all(ids.map(function (id) {
       var prev = findpicks[id] || {};
       return db.collection("findpicks").doc(id).set({ choice: "try", at: prev.at || now, exec: "requested", exec_at: now });
-    })).then(function () { delete fwriting.__all; renderFindExec(); }, function () {
-      delete fwriting.__all; showNotice("Some reviews could not be queued. Press Execute Decision again."); renderFindExec();
+    }).concat(clr.map(function (c) { return db.collection("findpicks").doc(c.id).set(c.data); }))).then(function () { delete fwriting.__all; renderFindExec(); }, function () {
+      delete fwriting.__all; clr.forEach(function (c) { delete fclearing[c.id]; });
+      showNotice("Some reviews could not be queued. Press Execute Decision again."); renderFindExec(); render();
     });
   }
   /* Worth a look is a deck too: a rail of the tools in view and one large card. Keys A/L/X/B decide and advance; a click on a card's own button decides and stays, so the outcome (a queued build, a result) is what you see. */
@@ -1280,7 +1310,7 @@ input.premium-button-input {
     grid.appendChild(dc);
 
     var sf = sCard("safety", "5. Safety", "");
-    [["trash_read", "Move read newsletters to Trash", "After you decide on everything in an issue. Never empties the Trash."], ["free_only", "Only recommend free changes", "Ideas needing a new subscription or paid API are never marked Implement."], ["popup", "Daily popup", "One reminder a day when new ideas are waiting. You install it yourself."]].forEach(function (o) {
+    [["trash_read", "Move read newsletters to Trash", "After you press Execute, finished newsletter emails go to the Trash. You can restore them from there. Never empties the Trash."], ["free_only", "Only recommend free changes", "Ideas needing a new subscription or paid API are never marked Implement."], ["popup", "Daily popup", "One reminder a day when new ideas are waiting. You install it yourself."]].forEach(function (o) {
       var r = sRow(), nm = el("div", "sname"), t = el("b", "", o[1]); t.id = "st-" + o[0]; nm.appendChild(t); nm.appendChild(el("span", "smut", o[2])); r.appendChild(nm);
       var sw = sSwitch(o[1], draft.safety[o[0]], function (v) { draft.safety[o[0]] = v; }); sw.input.removeAttribute("aria-label"); sw.input.setAttribute("aria-labelledby", t.id); sw.input.dataset.key = o[0];
       r.appendChild(sw.lab); sf.appendChild(r);
@@ -1526,7 +1556,7 @@ input.premium-button-input {
     return filter.view === "all" || !pick;
   }
   function dkList() {
-    return Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(dkPass).sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
+    return Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(function (p) { return !pCleared(p.id) && dkPass(p); }).sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
   }
   function dkAllDone() { var ids = Object.keys(proposals); return !!ids.length && ids.every(function (id) { return !!dkChoice(id); }); }
   function dkIndex(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
@@ -1609,7 +1639,7 @@ input.premium-button-input {
   }
   function renderFunnel() {
     var f = $("dkFun"); f.hidden = !loaded; if (!loaded) return;
-    var n = Object.keys(proposals).length, nf = Object.keys(finds).length, line = $("dkLine"), parts, done, of;
+    var n = boardP().length, nf = boardF().length, line = $("dkLine"), parts, done, of;
     line.textContent = "";
     if (section === "settings") {
       var d0 = draft || defaultSettings(), on = function (a) { return a.filter(function (x) { return x.on; }).length; };
@@ -1620,9 +1650,9 @@ input.premium-button-input {
       parts = [[nf, " tools worth a look"], [n, " ideas for you"]];
       line.title = "Tools worth a look is the tools tab. Ideas for you is the Build ideas on this tab.";
       var total = n, dn = decidedCount();
-      if (section === "finds") { total = nf; dn = Object.keys(finds).filter(function (id) { return !!(findpicks[id] && findpicks[id].choice); }).length; }
+      if (section === "finds") { total = nf; dn = boardF().filter(function (id) { return !!(findpicks[id] && findpicks[id].choice); }).length; }
       else if (section === "inbox") { total = n + nf; dn = total - ibQueue().length; }
-      if (!total) { done = ""; of = "Nothing to decide yet"; } else { done = String(dn); of = " of " + total + " decided"; }
+      if (!total) { var any = section === "finds" ? Object.keys(finds).length : section === "inbox" ? Object.keys(proposals).length + Object.keys(finds).length : Object.keys(proposals).length; done = ""; of = any ? "Nothing left to decide" : "Nothing to decide yet"; } else { done = String(dn); of = " of " + total + " decided"; }
     }
     parts.forEach(function (r, i) {
       if (i) line.appendChild(el("i", "", " · "));
@@ -1793,12 +1823,58 @@ input.premium-button-input {
     if (dkFocus) { dkFocus = false; $("dkMain").focus({ preventScroll: true }); }
   }
 
+  /* ---- History: cleared items, newest first. Read-only; Decide again deletes the pick (as Change does) and the idea comes back to the board. ---- */
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function histDate(iso) { var t = Date.parse(iso); if (!isFinite(t)) return ""; var d = new Date(t); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+  function histRows(fin) {
+    var ids = Object.keys(fin ? finds : proposals).filter(fin ? fCleared : pCleared);
+    return ids.map(function (id) {
+      var k = (fin ? findpicks : picks)[id], c = k.choice, r = { id: id, title: (fin ? finds : proposals)[id].title || id, when: k.cleared_at || k.done_at || k.tried_at || k.exec_at || k.at || "" };
+      if (fin) {
+        r.verdict = FNAMES[c] || c; r.cls = { "try": "implement", skip: "dont", later: "later", own: "own" }[c];
+        r.note = c === "try" ? (k.result || "") : c === "own" ? (k.own_note || OWN_TEXT[k.own_status] || "") : "";
+        r.lock = (c === "own" && (k.own_status === "building" || k.own_status === "built")) || (c === "try" && !!k.result);
+        r.spec = c === "own" ? (k.own_spec || "") : "";
+      } else {
+        r.verdict = { implement: "Implement", dont: "Don't implement", later: "Later" }[c] || c; r.cls = c;
+        r.note = c === "implement" ? (k.exec_note || { done: "Built", partial: "Partly built", failed: "Build failed" }[k.exec] || "") : "";
+        r.lock = c === "implement" && (k.exec === "building" || k.exec === "done" || k.exec === "partial");
+      }
+      return r;
+    }).sort(function (a, b) { return (Date.parse(b.when) || 0) - (Date.parse(a.when) || 0) || String(a.id).localeCompare(String(b.id)); });
+  }
+  function renderHistory() {
+    var box = $("hist"); if (!box) return;
+    var fin = section === "finds", rows = section === "build" || fin ? histRows(fin) : [];
+    box.hidden = !rows.length;
+    var sig = section + "|" + canWrite + "|" + !!db + "|" + JSON.stringify(rows);
+    if (!rows.length) { box.dataset.sig = ""; box.querySelector("ul").textContent = ""; return; }
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.firstChild.textContent = "History (" + rows.length + ")";
+    var ul = box.querySelector("ul"); ul.textContent = "";
+    rows.forEach(function (r) {
+      var li = el("li", "hrow"); li.dataset.id = r.id;
+      li.appendChild(el("span", "hid", r.id)); li.appendChild(el("span", "htitle", r.title)); li.appendChild(el("span", "hdate", histDate(r.when)));
+      var n = el("p", "hnote"); n.appendChild(el("b", "dkv-" + r.cls, r.verdict)); n.appendChild(document.createTextNode(r.note)); li.appendChild(n);
+      if (r.spec) { var sd = el("details", "hspec"); sd.appendChild(el("summary", "", "The spec we are building from")); sd.appendChild(el("p", "", r.spec)); li.appendChild(sd); }
+      if (!r.lock) {
+        var act = el("div", "hact"), b = el("button", "askbtn alt", "Decide again"); b.type = "button"; b.setAttribute("aria-label", "Decide again for " + r.title);
+        b.disabled = !canWrite || !db;
+        b.addEventListener("click", function () { (fin ? setFindPick : setPick)(r.id, null, act); });
+        act.appendChild(b); li.appendChild(act);
+      }
+      ul.appendChild(li);
+    });
+  }
+
   var lastSection = null;
   /* the page loads still: transitions switch on at the first key, tap or click */
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { document.documentElement.classList.add("live"); }, { once: true, capture: true }); });
   function render() {
     if (section !== lastSection) { if (lastSection !== null) fxWant("tab"); lastSection = section; }
     renderCore();
+    renderHistory();
     fxApply(section === "inbox" ? $("inbox") : section === "settings" ? $("settings") : $("deck"), "tab", section);
   }
   function renderCore() {
@@ -1842,23 +1918,26 @@ input.premium-button-input {
   function dontAll() {
     if (!db || writing.__dont) return;
     var ids = declineCandidates(); if (!ids.length) return;
-    writing.__dont = true; renderExec();
-    var now = new Date().toISOString();
-    Promise.all(ids.map(function (id) { return db.collection("picks").doc(id).set({ choice: "dont", at: now, bulk: true }); })).then(function () {
-      delete writing.__dont; showNotice(ids.length + " ideas marked Don't implement. See them under Declined."); renderExec();
-    }, function () { delete writing.__dont; showNotice("Some ideas could not be marked. Press the button again."); renderExec(); });
+    writing.__dont = true;
+    var now = new Date().toISOString(), clr = clearable("picks", picks, proposals, clearing, now);
+    renderExec(); render();
+    Promise.all(ids.map(function (id) { return db.collection("picks").doc(id).set({ choice: "dont", at: now, bulk: true, cleared_at: now }); }).concat(clr.map(function (c) { return db.collection("picks").doc(c.id).set(c.data); }))).then(function () {
+      delete writing.__dont; showNotice(ids.length + " ideas marked Don't implement. They are under History."); renderExec();
+    }, function () { delete writing.__dont; clr.forEach(function (c) { delete clearing[c.id]; }); showNotice("Some ideas could not be marked. Press the button again."); renderExec(); render(); });
   }
   function execAll() {
     if (section === "finds") { execFinds(); return; }
     if (!db || writing.__all) return;
     var ids = pendingExec(); if (!ids.length) return;
-    writing.__all = true; renderExec();
-    var now = new Date().toISOString();
+    writing.__all = true;
+    var now = new Date().toISOString(), clr = clearable("picks", picks, proposals, clearing, now);
+    renderExec(); render();
     Promise.all(ids.map(function (id) {
       var prev = picks[id] || {};
       return db.collection("picks").doc(id).set({ choice: "implement", at: prev.at || now, exec: "requested", exec_at: now });
-    })).then(function () { delete writing.__all; renderExec(); }, function () {
-      delete writing.__all; showNotice("Some builds could not be queued. Press Execute Decision again."); renderExec();
+    }).concat(clr.map(function (c) { return db.collection("picks").doc(c.id).set(c.data); }))).then(function () { delete writing.__all; renderExec(); }, function () {
+      delete writing.__all; clr.forEach(function (c) { delete clearing[c.id]; });
+      showNotice("Some builds could not be queued. Press Execute Decision again."); renderExec(); render();
     });
   }
   function start() {
@@ -1875,7 +1954,7 @@ input.premium-button-input {
     }, function () { done(); showNotice("Proposals stopped updating. Reload the page."); });
     db.collection("picks").onSnapshot(function (snap) {
       var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data() || {}; });
-      picks = m; render();
+      picks = m; Object.keys(clearing).forEach(function (id) { if (!picks[id] || picks[id].cleared_at) delete clearing[id]; }); render();
     }, function () { showNotice("Your picks stopped updating. Reload the page."); });
     db.collection("threads").onSnapshot(function (snap) {
       var m = {}; snap.docs.forEach(function (d) { var x = d.data(); if (x && x.messages) m[d.id] = x; });
@@ -1895,7 +1974,7 @@ input.premium-button-input {
     }, function () {});
     db.collection("findpicks").onSnapshot(function (snap) {
       var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data() || {}; });
-      findpicks = m; render();
+      findpicks = m; Object.keys(fclearing).forEach(function (id) { if (!findpicks[id] || findpicks[id].cleared_at) delete fclearing[id]; }); render();
     }, function () {});
   }
 

@@ -119,8 +119,8 @@ def test_worth_a_look_try_and_execute(load):
     expect(btn).to_be_enabled()
     btn.click()
     page.wait_for_function("window.__writes.some(w => w.path === 'findpicks' && w.data && w.data.exec === 'requested')")
-    w = writes(page, "findpicks")[-1]
-    assert w["id"] == "F-01" and w["data"]["exec"] == "requested"
+    w = [x for x in writes(page, "findpicks") if x["id"] == "F-01"][-1]       # the last write is now the clearing of the skipped F-03
+    assert w["data"]["exec"] == "requested"
 
 
 def test_discuss_streams_answer_and_saves_thread(load):

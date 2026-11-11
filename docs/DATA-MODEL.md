@@ -22,11 +22,11 @@ The page reads seven collections from the artifact's database. The skills write 
 
 ## picks/P-NN (set by the page)
 
-`choice` (`implement`|`dont`|`later`), `at`, and for Implement: `exec` (`requested`|`building`|`done`|`partial`|`failed`), `exec_at`, `claimed_by`, `exec_note`, `done_at`.
+`choice` (`implement`|`dont`|`later`), `at`, and for Implement: `exec` (`requested`|`building`|`done`|`partial`|`failed`), `exec_at`, `claimed_by`, `exec_note`, `done_at`. `cleared_at` (ISO time) takes the idea off the board and into the page's History list: the page adds it to every Don't and Later when Execute Decision or Don't implement the rest is pressed (a merge of the whole doc; nothing is deleted), and the runner adds it with the `done`, `partial` or `failed` write. The page also treats a finished `exec` as cleared.
 
 ## findpicks/F-NN (set by the page)
 
-`choice` (`try`|`own`|`skip`|`later`), `result` (written by the review of a Try-it pick), `tried_at`, and for Build-our-own: `exec`, `claimed_by`, `own_status` (`spec`|`building`|`built`|`failed`), `own_proposal`, `own_spec`, `own_note`.
+`choice` (`try`|`own`|`skip`|`later`), `result` (written by the review of a Try-it pick), `tried_at`, `cleared_at` (as on picks: set for Skip and Later when Execute Decision is pressed, and by the runner with a `result`; a built Build-our-own tool is also off the board), and for Build-our-own: `exec`, `claimed_by`, `own_status` (`spec`|`building`|`built`|`failed`), `own_proposal`, `own_spec`, `own_note`.
 
 ## runs/check (set by the page, then by the runner)
 

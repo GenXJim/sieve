@@ -105,8 +105,13 @@ def test_each_status_renders_its_text(load, fid, text):
 
 def test_built_status_renders_under_decided(load):
     page = finds_page(load, mutate=use_own)
-    expect(fcard(page, "F-04").locator(".picks.decided")).to_contain_text("Built")
-    expect(fcard(page, "F-04").locator(".picks.decided")).not_to_contain_text("Queued.")
+    # a built tool leaves the board for History (was: it stayed under Decided)
+    assert "F-04" not in ids(page)
+    page.locator("#hist > summary").click()
+    row = page.locator("#hist .hrow[data-id='F-04']")
+    expect(row).to_contain_text("Build our own")
+    expect(row).to_contain_text("Built")
+    expect(row).not_to_contain_text("Queued.")
 
 
 def test_proposal_and_note_render(load):
@@ -120,13 +125,14 @@ def test_proposal_and_note_render(load):
 
 def test_own_spec_is_inside_a_details(load):
     page = finds_page(load, mutate=use_own)
-    d = fcard(page, "F-04").locator("details", has=page.locator("summary", has_text="The spec we are building from"))
+    page.locator("#hist > summary").click()
+    d = page.locator("#hist .hrow[data-id='F-04'] details", has=page.locator("summary", has_text="The spec we are building from"))
     expect(d).to_have_count(1)
     expect(d.locator("p")).to_be_hidden()
     d.locator("summary").click()
     expect(d).to_contain_text("Spec line one: read the cut list.")
     expect(d).to_contain_text("Spec line two: write the board.")
-    assert fcard(page, "F-04").locator("details[open]").count() >= 1
+    assert page.locator("#hist .hrow[data-id='F-04'] details[open]").count() == 1
 
 
 def test_spec_text_is_not_parsed_as_html(load):
@@ -153,7 +159,9 @@ def test_change_enabled_until_building_or_built(load, fid, enabled):
 
 def test_change_is_disabled_when_built(load):
     page = finds_page(load, mutate=use_own)
-    expect(fcard(page, "F-04").get_by_role("button", name="Change")).to_be_disabled()
+    page.locator("#hist > summary").click()
+    expect(page.locator("#hist .hrow[data-id='F-04'] .hnote")).to_be_visible()      # the open row is on screen; a closed fold would hide its buttons from the query
+    expect(page.locator("#hist .hrow[data-id='F-04']").get_by_role("button")).to_have_count(0)   # was: Change, disabled. A built tool cannot be decided again.
 
 
 def test_change_deletes_the_pick_while_queued(load):
@@ -169,7 +177,7 @@ def test_change_deletes_the_pick_while_queued(load):
 
 def test_built_is_not_to_decide_and_stays_under_all(load):
     page = finds_page(load, mutate=use_own)
-    assert ids(page) == ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06"]    # All lists everything, the built F-04 included
+    assert ids(page) == ["F-01", "F-02", "F-03", "F-05", "F-06"]    # All lists the board; the built F-04 is in History
     page.get_by_role("button", name=re.compile("^To decide")).click()
     assert ids(page) == ["F-06"]
 
@@ -315,7 +323,8 @@ def test_no_horizontal_scroll_at_375(load):
         seed["findpicks"]["F-03"]["own_note"] = "n" * 250
     page = finds_page(load, viewport={"width": 375, "height": 800}, mutate=long)
     no_hscroll(page)
-    fcard(page, "F-04").locator("summary", has_text="The spec we are building from").click()
+    page.locator("#hist > summary").click()
+    page.locator("#hist summary", has_text="The spec we are building from").click()
     no_hscroll(page)
     page.get_by_role("button", name=re.compile("^To decide")).click()
     no_hscroll(page)

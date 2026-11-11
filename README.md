@@ -5,6 +5,7 @@ AI tools change weekly, and the useful news is buried in a dozen newsletters. Si
 You decide with one click per card:
 
 - **Ideas to build** (changes to your own Claude setup): **Implement**, **Don't** or **Later**. Press **Execute Decision** and Claude builds the ones you chose, then reports on the card. They arrive as a deck, one idea at a time: **A**, **L** and **X** decide and move on, **Z** undoes, **J** and **K** or the arrow keys move between ideas.
+- **Execute clears the board.** Pressing Execute Decision (or Don't implement the rest) sends your Don't and Later picks to a collapsed **History** list at the bottom; Implement picks follow when their build finishes. Nothing is deleted, and **Decide again** in History brings an idea back. If the Settings switch is on, finished newsletter emails then go to the Trash (restore them from there).
 - **Check now** (in the header, on every tab): asks for the daily review right away instead of waiting for the schedule. The page cannot start Claude, so the button only writes a request; it starts when a Claude Code session is running `/siphon:siphon-execute`, the runner (the same one that builds your Implement picks). Without a runner the button stays on "Check requested" and nothing is read.
 - **Tools worth a look**: **Try it** (Claude reads the tool's pages and tells you what it can reach and whether it fits, without installing anything), **Skip**, **Later**, or **Build our own** (Claude writes a behaviour spec from public information, then builds its own version from the spec without ever copying the original).
 
@@ -23,7 +24,7 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 | Parser, digest, popup, hook installer, Mail.app add-on | `scripts/` |
 | Starter web sources | `sources.example.md` |
 | Data model and safety rules | `docs/` |
-| 244 tests: the page (every tab, keys, layout, motion, contrast, Check now) and the scripts | `tests/` |
+| 288 tests: the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History), the skill and safety wording, and the scripts | `tests/` |
 
 ## Install and first run
 
@@ -60,7 +61,7 @@ python3 -m pip install pytest playwright   # system Chrome is used; tests skip i
 python3 -m pytest -q tests
 ```
 
-Last run on the commit that added this line: 244 passed (see git log).
+Last run on the commit that added this line: 288 passed (see git log).
 
 ## Known limits
 

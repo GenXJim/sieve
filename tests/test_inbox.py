@@ -217,8 +217,8 @@ def test_queue_tools_button(load):
     expect(btn).to_be_visible()
     btn.click()
     page.wait_for_function("window.__writes.some(w => w.path === 'findpicks' && w.data.exec === 'requested')")
-    w = writes(page, "findpicks")[-1]
-    assert w["id"] == "F-01" and w["data"]["exec"] == "requested"
+    w = [x for x in writes(page, "findpicks") if x["id"] == "F-01"][-1]       # the skipped F-03 is cleared in the same press
+    assert w["data"]["exec"] == "requested"
     expect(page.get_by_role("button", name=re.compile("^Queue .* tools"))).to_have_count(0)
 
 
