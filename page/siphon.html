@@ -1342,11 +1342,11 @@ input.premium-button-input {
     var f = $("dkFun"); f.hidden = !loaded; if (!loaded) return;
     var n = Object.keys(proposals).length, nf = Object.keys(finds).length, line = $("dkLine");
     line.textContent = "";
-    [[dkRead(), " read"], [nf, " worth a look"], [n, " for you"]].forEach(function (r, i) {
-      if (i) line.appendChild(el("i", "", " → "));
+    [[nf, " tools worth a look"], [n, " ideas for you"]].forEach(function (r, i) {
+      if (i) line.appendChild(el("i", "", " · "));
       line.appendChild(el("b", "", r[0])); line.appendChild(document.createTextNode(r[1]));
     });
-    line.title = "Read counts the distinct newsletter items cited by the ideas and tools on this page. Worth a look is the tools tab. For you is the Build ideas on this tab.";
+    line.title = "Tools worth a look is the tools tab. Ideas for you is the Build ideas on this tab.";
     var d = decidedCount();
     if (!n) { $("dkNum").textContent = ""; $("dkOf").textContent = "Nothing to decide yet"; return; }
     if ($("dkNum").textContent !== String(d)) $("dkNum").textContent = d;

@@ -52,7 +52,7 @@ def test_funnel_line_and_decided_count_come_from_the_fixture(load):
     nprop, nfind, ndec = len(j("proposals.json")), len(j("finds.json")), len(j("picks.json"))
     nread = distinct_sources()
     line = page.locator("#dkLine").inner_text()
-    assert re.sub(r"\s+", " ", line) == "%d read → %d worth a look → %d for you" % (nread, nfind, nprop), line
+    assert re.sub(r"\s+", " ", line) == "%d tools worth a look · %d ideas for you" % (nfind, nprop), line
     expect(page.locator("#dkDone")).to_have_text("%d of %d decided" % (ndec, nprop))
     # the Worth a look tab chip and the line agree
     expect(page.get_by_role("button", name="Worth a look (%d)" % nfind)).to_be_visible()
@@ -74,7 +74,7 @@ def test_funnel_numbers_follow_the_data_not_the_fixture(load):
         urls.update(s["url"] for s in p["sources"])
     urls.update(f["source"]["url"] for f in j("finds.json") if f["id"] not in ("F-04", "F-05", "F-06"))
     line = re.sub(r"\s+", " ", page.locator("#dkLine").inner_text())
-    assert line == "%d read → 3 worth a look → 5 for you" % len(urls), line
+    assert line == "3 tools worth a look · 5 ideas for you", line
     expect(page.locator("#dkDone")).to_have_text("3 of 5 decided")
 
 
