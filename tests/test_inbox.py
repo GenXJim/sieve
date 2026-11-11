@@ -228,7 +228,8 @@ def test_leaving_inbox_restores_other_sections(load):
     page.keyboard.press("i")
     page.get_by_role("button", name="Build ideas").click()
     expect(page.locator("#inbox")).to_be_hidden()
-    expect(page.locator("#list article.card")).to_have_count(6)
+    expect(page.locator("#dkRail .dkrow")).to_have_count(8)   # was: six cards in a list; the deck shows one card beside the rail
+    expect(page.locator("#list article.card")).to_have_count(1)
     expect(page.locator("#execRow")).to_be_visible()
     page.get_by_role("button", name=re.compile("^Worth a look")).click()
     expect(page.locator("#list article.card")).to_have_count(5)

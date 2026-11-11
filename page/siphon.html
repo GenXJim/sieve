@@ -175,6 +175,74 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
 #sMark { font-size: 13px; color: var(--ink-2); }
 #sMark.dirty { color: var(--warn); }
 .sbar .smut { flex-basis: 100%; margin: 0; }
+/* Triage deck (Build ideas): funnel header, queue rail, one large card. The only motion is the gold dot dropping out of the funnel with the counter ticking, and it is off under prefers-reduced-motion. */
+/* on the deck the bar scrolls away so the card keeps the screen */
+.bar.flow { position: static; }
+#deck[hidden], #dkEnd[hidden], #dkFun[hidden] { display: none !important; }
+.deck { margin-top: 14px; min-width: 0; }
+.deck.flat .fun, .deck.flat .rail, .deck.flat #dkEnd { display: none !important; }
+.fun { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin-bottom: 14px; }
+.fun svg { flex: none; overflow: visible; }
+.funtx { min-width: 0; }
+.funline { margin: 0; font-family: var(--mono); font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.funline b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.funline i { font-style: normal; color: var(--chrome); padding-inline: 2px; }
+.fundone { margin: 2px 0 0; font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-size: 22px; line-height: 1.2; color: var(--acchi); }
+.fundone b { display: inline-block; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: .3em; }
+:root[data-theme="light"] .fun .dkfn { stroke: #5B6470; fill: #5B6470; }
+:root[data-theme="light"] .fun circle[fill="#C6CBD1"] { fill: #5B6470; }
+:root[data-theme="light"] .fun .dkdot { fill: #8A6A11; }
+.dkgrid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; align-items: start; }
+.rail { min-width: 0; max-height: 72vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 6px; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dkrow { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; width: 100%; text-align: left; font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink-2); background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; min-height: 44px; cursor: pointer; }
+.dkrow:hover { border-color: var(--line); }
+.dkrow .dkid { font-family: var(--mono); font-size: 12px; align-self: start; padding-top: 1px; }
+.dkrow .dkt { min-width: 0; overflow-wrap: anywhere; }
+.dkrow .dkv { grid-column: 2; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.dkrow[data-state="open"] { color: var(--ink); }
+.dkrow[aria-current="true"] { border-color: var(--acc); background: var(--accbg); color: var(--acchi); }
+.dkv-implement { color: var(--go); } .dkv-dont { color: var(--stop); } .dkv-later { color: var(--later); }
+.dkmain { min-width: 0; }
+.dkmain:focus { outline: none; }
+.dkmain ul.list { margin-top: 0; }
+.dkmain article.card { padding: 20px; }
+.dkmain article.card h2 { font-size: 28px; }
+.dkmain .verdict { font-weight: 400; color: var(--ink); margin: 0 0 10px; max-width: 70ch; }
+.dkmain .verdict strong { margin-right: 6px; }
+.dkmain .verdict.rec-implement strong { color: var(--go); } .dkmain .verdict.rec-dont strong { color: var(--stop); }
+.dktiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.dktile { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 10px 12px; }
+.dklbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.dkval { display: block; font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 20px; line-height: 1.2; color: var(--acchi); }
+.dktx { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 13px; color: var(--ink); }
+.dkfold { margin: 10px 0 0; }
+.dkfold p { max-width: 70ch; }
+.dkactions kbd { font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; margin-left: 8px; border: 1px solid currentColor; border-radius: 4px; opacity: .85; }
+.dkactions { align-items: center; }
+.dkend { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 22px 20px; }
+.dkend h2 { font-size: 30px; color: var(--acchi); }
+.dkcounts { list-style: none; margin: 12px 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: 14px; color: var(--ink-2); }
+.dkcounts b { font-size: 24px; font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.dkcounts [data-k="implement"] b { color: var(--go); } .dkcounts [data-k="dont"] b { color: var(--stop); } .dkcounts [data-k="later"] b { color: var(--later); }
+@media (max-width: 759px) {
+  .dkgrid { display: block; }
+  .rail { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; margin-bottom: 12px; }
+  .rail ol { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+  .rail li { flex: 0 0 168px; min-width: 0; }
+  .dkrow { height: 100%; border-color: var(--line); background: var(--surface); }
+  .dkrow .dkt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .dktiles { grid-template-columns: 1fr; }
+  .dkmain article.card { padding: 16px; }
+  .dkmain article.card h2 { font-size: 24px; }
+}
+@media (max-width: 480px) { .dkactions kbd { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dk-drop { from { transform: translateY(-30px); opacity: 0; } 35% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes dk-tick { from { transform: translateY(-.45em); opacity: .15; } to { transform: translateY(0); opacity: 1; } }
+  .fun.drop .dkdot { animation: dk-drop .7s cubic-bezier(.3, .1, .6, 1) both; }
+  .fun.drop .fundone b { animation: dk-tick .35s ease-out both; }
+}
 /* premium buttons: gold primary, ringed secondary */
 /* Four quiet layers: top reflection, bottom inset shade, contact shadow, ambient glow. */
 .premium-button-static { position: relative; }
@@ -264,7 +332,7 @@ input.premium-button-input {
     <h1>Siphon</h1>
     <p class="sub">Ideas from your AI newsletters, each checked against what Claude, Codex and your own projects already do. Choose Implement, Don't or Later. Tell Claude "execute my picks" and it builds the Implement ones. Open Discuss on any card to ask a follow-up about just that idea; your list and picks stay as they are.</p>
   </header>
-  <div class="bar">
+  <div class="bar" id="bar">
     <div class="chips" id="sections"></div>
     <div class="tally" id="tally" aria-live="polite"></div>
     <div class="chips" id="chips"></div>
@@ -273,7 +341,30 @@ input.premium-button-input {
   <div id="notice"></div>
   <div id="inbox" hidden></div>
   <div id="settings" hidden></div>
-  <ul class="list" id="list"></ul>
+  <div id="deck" class="deck">
+    <section id="dkFun" class="fun" aria-label="Triage progress" hidden>
+      <svg viewBox="0 0 120 92" width="68" height="52" aria-hidden="true" focusable="false">
+        <circle fill="#C6CBD1" fill-opacity=".5" cx="22" cy="7" r="2.6"/><circle fill="#C6CBD1" fill-opacity=".5" cx="44" cy="12" r="2.6"/>
+        <circle fill="#C6CBD1" fill-opacity=".5" cx="66" cy="6" r="2.6"/><circle fill="#C6CBD1" fill-opacity=".5" cx="88" cy="11" r="2.6"/>
+        <circle fill="#C6CBD1" fill-opacity=".5" cx="34" cy="21" r="2.6"/><circle fill="#C6CBD1" fill-opacity=".5" cx="56" cy="23" r="2.6"/>
+        <circle fill="#C6CBD1" fill-opacity=".5" cx="78" cy="20" r="2.6"/><circle fill="#C6CBD1" fill-opacity=".5" cx="100" cy="22" r="2.6"/>
+        <path class="dkfn" stroke="#C6CBD1" stroke-width="2" stroke-linejoin="round" fill="#C6CBD1" fill-opacity=".1" d="M16 32 H104 L68 62 V74 H52 V62 Z"/>
+        <circle class="dkdot" fill="#EFD36D" cx="60" cy="84" r="5.5"/>
+      </svg>
+      <div class="funtx">
+        <p class="funline" id="dkLine"></p>
+        <p class="fundone" id="dkDone"><b id="dkNum"></b><span id="dkOf"></span></p>
+      </div>
+    </section>
+    <div class="dkgrid">
+      <nav id="dkRail" class="rail" aria-label="Build ideas queue"></nav>
+      <div class="dkmain" id="dkMain" role="region" aria-label="Current idea" tabindex="-1">
+        <div id="dkEnd" hidden></div>
+        <ul class="list" id="list"></ul>
+      </div>
+    </div>
+    <div class="sr" id="dkLive" aria-live="polite" aria-atomic="true"></div>
+  </div>
   <p class="empty" id="empty">Loading proposals. Each card will show what a feature does, what it improves, whether something like it already exists, and where the idea came from.</p>
   <p class="feedback" id="feedback" hidden>Tried Siphon? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
 </div>
@@ -442,31 +533,10 @@ input.premium-button-input {
   function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? String(u) : null; }
 
   function rank(p) { return typeof p.rank === "number" ? p.rank : 9999; }
-  /* a decided card leaves the main list; one still queued, building or waiting on Claude Code stays until it settles */
-  function hiddenWhenDecided(id) {
-    var pk = picks[id]; if (!pk || !pk.choice || pk.choice === "later") return false;
-    if (pk.exec === "requested" || pk.exec === "building") return false;
-    return !isWaiting(id);
-  }
-  function decidedCount() { return Object.keys(proposals).filter(hiddenWhenDecided).length; }
+  /* a proposal counts as decided once it has a choice, including a decision still being saved */
+  function decidedCount() { return Object.keys(proposals).filter(function (id) { return !!dkChoice(id); }).length; }
   /* recommended-to-implement cards first, then the ones not recommended; each group keeps its own order */
   function grp(p) { return p.recommend === "implement" ? 0 : 1; }
-
-  function visible(p) {
-    var pick = picks[p.id] && picks[p.id].choice;
-    if (filter.target !== "all" && p.target !== filter.target) return false;
-    if (filter.view !== "picked" && filter.view !== "declined" && filter.view !== "waiting" && hiddenWhenDecided(p.id)) return false;
-    switch (filter.view) {
-      case "rec-implement": return p.recommend === "implement";
-      case "rec-dont": return p.recommend === "dont";
-      case "undecided": return !pick;
-      case "paywalled": return p.paywalled === "yes";
-      case "waiting": return isWaiting(p.id);
-      case "declined": return pick === "dont";
-      case "picked": return !!pick;
-    }
-    return true;
-  }
 
   function renderTally() {
     var all = Object.keys(proposals), c = { implement: 0, dont: 0, later: 0 }, und = 0;
@@ -812,7 +882,7 @@ input.premium-button-input {
   }
   function ibToggle() {
     var on = section === "inbox", st = section === "settings";
-    $("inbox").hidden = !on; $("settings").hidden = !st; $("list").hidden = on || st;
+    $("inbox").hidden = !on; $("settings").hidden = !st; $("list").hidden = on || st; $("deck").hidden = on || st; $("deck").classList.toggle("flat", section === "finds"); $("bar").classList.toggle("flow", section === "build");
     if (on || st) { $("empty").hidden = true; $("execRow").hidden = true; $("chips").textContent = ""; $("tally").textContent = ""; $("list").textContent = ""; }
   }
   function ibKbd(k) { var n = el("kbd", "", k); n.setAttribute("aria-hidden", "true"); return n; }
@@ -1211,6 +1281,232 @@ input.premium-button-input {
     if (msg) { var d = el("p", "note", msg); d.setAttribute("role", "status"); n.appendChild(d); }
   }
 
+  /* ---- Build ideas deck: funnel header, queue rail, one large card. Decisions use the same picks/P-NN write as the old cards. ---- */
+  var dkSel = null, dkHard = false, dkStack = [], dkPending = {}, dkFocus = false, dkDropTimer = null;
+  var DK_NAME = { implement: "Implement", later: "Later", dont: "Don't" };
+  function dkChoice(id) {
+    var pd = dkPending[id]; if (pd) return pd.undone ? null : pd.choice;
+    var x = picks[id]; return (x && x.choice) || null;
+  }
+  /* a decision made here counts at once; dkPending holds it until the saved picks catch up */
+  function dkSync() {
+    Object.keys(dkPending).forEach(function (id) {
+      var has = !!(picks[id] && picks[id].choice);
+      if (dkPending[id].undone ? !has : has) delete dkPending[id];
+    });
+  }
+  function dkTyping() { var a = document.activeElement; return !!(a && a.closest && a.closest("details.thread") && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")); }
+  function dkPass(p) {
+    var pick = dkChoice(p.id);
+    if (filter.target !== "all" && p.target !== filter.target) return false;
+    switch (filter.view) {
+      case "rec-implement": return p.recommend === "implement";
+      case "rec-dont": return p.recommend === "dont";
+      case "undecided": return !pick;
+      case "paywalled": return p.paywalled === "yes";
+      case "waiting": return isWaiting(p.id);
+      case "declined": return pick === "dont";
+      case "picked": return !!pick;
+    }
+    return true;
+  }
+  function dkList() {
+    return Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(dkPass).sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
+  }
+  function dkAllDone() { var ids = Object.keys(proposals); return !!ids.length && ids.every(function (id) { return !!dkChoice(id); }); }
+  function dkIndex(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
+  /* the idea on screen: the one picked by hand if it is still in the rail, else the first undecided, else (unless all are decided) the first row */
+  function dkCur(list) {
+    /* dkSel set by advancing is soft: if that idea gets decided some other way (Don't implement the rest, another tab) the deck moves on; one opened by hand stays */
+    if (dkSel && dkIndex(list, dkSel) >= 0 && (dkHard || !dkChoice(dkSel))) return list[dkIndex(list, dkSel)];
+    for (var i = 0; i < list.length; i++) if (!dkChoice(list[i].id)) return list[i];
+    return dkAllDone() ? null : (list[0] || null);
+  }
+  function dkSay(msg) { var n = $("dkLive"); if (n) n.textContent = msg; }
+  function dkReduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  /* the one moment of motion: the gold dot drops out of the funnel as the counter ticks. Not started at all when the reader asks for less motion. */
+  function dkDrop() {
+    if (dkReduced()) return;
+    var f = $("dkFun"); if (!f || f.hidden) return;
+    clearTimeout(dkDropTimer); f.classList.remove("drop"); void f.offsetWidth; f.classList.add("drop");
+    dkDropTimer = setTimeout(function () { f.classList.remove("drop"); }, 1200);
+  }
+  function dkRead() {
+    var seen = {};
+    function add(s) { if (!s) return; var k = s.url || ((s.newsletter || "") + "|" + (s.item || "")); if (k !== "|") seen[k] = 1; }
+    Object.keys(proposals).forEach(function (id) { (proposals[id].sources || []).forEach(add); });
+    Object.keys(finds).forEach(function (id) { add(finds[id].source); });
+    return Object.keys(seen).length;
+  }
+  function renderFunnel() {
+    var f = $("dkFun"); f.hidden = !loaded; if (!loaded) return;
+    var n = Object.keys(proposals).length, nf = Object.keys(finds).length, line = $("dkLine");
+    line.textContent = "";
+    [[dkRead(), " read"], [nf, " worth a look"], [n, " for you"]].forEach(function (r, i) {
+      if (i) line.appendChild(el("i", "", " → "));
+      line.appendChild(el("b", "", r[0])); line.appendChild(document.createTextNode(r[1]));
+    });
+    line.title = "Read counts the distinct newsletter items cited by the ideas and tools on this page. Worth a look is the tools tab. For you is the Build ideas on this tab.";
+    var d = decidedCount();
+    if (!n) { $("dkNum").textContent = ""; $("dkOf").textContent = "Nothing to decide yet"; return; }
+    if ($("dkNum").textContent !== String(d)) $("dkNum").textContent = d;
+    $("dkOf").textContent = " of " + n + " decided";
+  }
+
+  function dkDecide(choice) {
+    if (section !== "build" || !db || !canWrite) return;
+    var list = dkList(), cur = dkCur(list); if (!cur || dkChoice(cur.id)) return;
+    var id = cur.id, at = dkIndex(list, id), nxt = null;
+    for (var i = 1; i <= list.length; i++) { var q = list[(at + i) % list.length]; if (q.id !== id && !dkChoice(q.id)) { nxt = q; break; } }
+    var entry = { id: id, name: DK_NAME[choice] };
+    dkPending[id] = { choice: choice }; dkStack.push(entry); if (dkStack.length > 10) dkStack.shift();
+    dkSel = nxt ? nxt.id : null; dkHard = false;
+    db.collection("picks").doc(id).set({ choice: choice, at: new Date().toISOString() }).then(null, function (e) {
+      delete dkPending[id]; dkStack = dkStack.filter(function (x) { return x !== entry; }); dkSel = id; dkHard = false;
+      if (e && e.code === "invalid_argument") canWrite = false;
+      showNotice("Your choice was not saved" + (canWrite ? ". Try again." : ": this view can only read. Open the page from your own account to choose."));
+      render();
+    });
+    var left = Object.keys(proposals).filter(function (k) { return !dkChoice(k); }).length;
+    dkSay("Decided " + entry.name + " for " + id + ". " + left + " left.");
+    dkFocus = true; render(); dkDrop();
+  }
+  function dkUndo() {
+    if (section !== "build" || !db || !canWrite || !dkStack.length) return;
+    var e = dkStack.pop(), ex = (picks[e.id] || {}).exec;
+    if (ex === "building" || ex === "done") { showNotice("Too late to undo: the build for " + e.id + " has started."); render(); return; }
+    dkPending[e.id] = { undone: true }; dkSel = e.id; dkHard = false;
+    db.collection("picks").doc(e.id).delete().then(null, function () {
+      delete dkPending[e.id]; dkStack.push(e); showNotice("Could not undo that choice. Try again."); render();
+    });
+    dkSay("Undid " + e.name + " for " + e.id + ".");
+    dkFocus = true; render();
+  }
+  function dkMove(delta) {
+    var list = dkList(); if (!list.length) return;
+    var cur = dkCur(list), i = cur ? dkIndex(list, cur.id) : (delta > 0 ? -1 : list.length);
+    i = Math.max(0, Math.min(list.length - 1, i + delta));
+    dkSel = list[i].id; dkHard = true; dkFocus = true; render();
+  }
+  function dkKeys() {
+    document.addEventListener("keydown", function (e) {
+      if (section !== "build" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      var t = e.target; if (t && t.closest && t.closest("textarea, input, select")) return;
+      if (t && t.isContentEditable) return;
+      var k = String(e.key || ""), lk = k.toLowerCase();
+      if (lk === "a") dkDecide("implement");
+      else if (lk === "l") dkDecide("later");
+      else if (lk === "x") dkDecide("dont");
+      else if (lk === "z") dkUndo();
+      else if (lk === "j" || k === "ArrowDown" || k === "ArrowRight") dkMove(1);
+      else if (lk === "k" || k === "ArrowUp" || k === "ArrowLeft") dkMove(-1);
+      else return;
+      e.preventDefault();
+    });
+  }
+
+  function dkKeep(box, node, horiz) {
+    var b = box.getBoundingClientRect(), n = node.getBoundingClientRect();
+    if (horiz) { if (n.left < b.left) box.scrollLeft -= b.left - n.left; else if (n.right > b.right) box.scrollLeft += n.right - b.right; }
+    else { if (n.top < b.top) box.scrollTop -= b.top - n.top; else if (n.bottom > b.bottom) box.scrollTop += n.bottom - b.bottom; }
+  }
+  function dkRail(list, cur) {
+    var rail = $("dkRail"), old = rail.firstChild, st = rail.scrollTop, sl = old ? old.scrollLeft : 0;
+    rail.textContent = ""; rail.hidden = !list.length; if (!list.length) return;
+    var ol = el("ol"), at = null;
+    list.forEach(function (p) {
+      var li = el("li"), b = el("button", "dkrow"), ch = dkChoice(p.id); b.type = "button"; b.dataset.id = p.id; b.dataset.state = ch ? "decided" : "open";
+      if (cur && cur.id === p.id) { b.setAttribute("aria-current", "true"); at = b; }
+      b.appendChild(el("span", "dkid", p.id)); b.appendChild(el("span", "dkt", p.title));
+      if (ch) b.appendChild(el("span", "dkv dkv-" + ch, DK_NAME[ch]));
+      b.addEventListener("click", function () { dkSel = p.id; dkHard = true; dkFocus = true; render(); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    rail.appendChild(ol); rail.scrollTop = st; ol.scrollLeft = sl;
+    if (at) { dkKeep(rail, at, false); dkKeep(ol, at, true); }
+  }
+
+  function dkTile(lbl, val, txt) {
+    var t = el("div", "dktile"); t.setAttribute("role", "listitem");
+    t.appendChild(el("span", "dklbl", lbl)); t.appendChild(el("b", "dkval", val)); t.appendChild(el("span", "dktx", txt)); return t;
+  }
+  function dkActions(p) {
+    var row = el("div", "picks dkactions"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + p.title);
+    var off = !canWrite || !db || !!dkChoice(p.id);
+    [["implement", "Implement", "A", "Implement"], ["later", "Later", "L", "Later"], ["dont", "Don't", "X", "Don't implement"]].forEach(function (d) {
+      var b = ibButton("pickbtn", d[1], d[2], function () { dkDecide(d[0]); }); b.dataset.v = d[0]; b.setAttribute("aria-label", d[3]); b.disabled = off; row.appendChild(b);
+    });
+    var u = ibButton("askbtn alt", "Undo", "Z", dkUndo); u.disabled = !dkStack.length || !db || !canWrite; row.appendChild(u);
+    return row;
+  }
+  function dkCard(p) {
+    var real = picks[p.id] && picks[p.id].choice;
+    var li = el("li"), a = el("article", "card"); a.dataset.pick = real || "";
+    var top = el("div", "top");
+    top.appendChild(el("span", "id", p.id)); top.appendChild(el("span", "tag", p.target || "other"));
+    if (p.effort) top.appendChild(el("span", "tag", "Effort " + p.effort));
+    if (p.paywalled === "yes") top.appendChild(el("span", "tag pay", "Paywalled"));
+    if (p.ready === false) top.appendChild(el("span", "tag pay", "Cost or feasibility unverified"));
+    if (isWaiting(p.id)) top.appendChild(el("span", "tag pay", "Waiting on Claude Code"));
+    if (p.moved_from) top.appendChild(el("span", "tag", "Moved from " + p.moved_from));
+    if (p.depth_note && p.depth_note !== "full article") top.appendChild(el("span", "tag", "Read: " + p.depth_note));
+    a.appendChild(top); a.appendChild(el("h2", "", p.title));
+    var imp = p.recommend === "implement", v = el("p", "verdict rec-" + (imp ? "implement" : "dont"));
+    v.appendChild(el("strong", "", "Recommended: " + (imp ? "implement" : "don't"))); v.appendChild(document.createTextNode(p.why || "")); a.appendChild(v);
+    if (p.what_it_does) { var w = el("p"); w.appendChild(el("span", "lbl", "What it does")); w.appendChild(document.createTextNode(p.what_it_does)); a.appendChild(w); }
+    var ov = p.overlap || {}, tiles = el("div", "dktiles"); tiles.setAttribute("role", "list");
+    tiles.appendChild(dkTile("Cost", p.effort ? "Effort " + p.effort : "Effort not set", p.costs_limits || "Not recorded"));
+    tiles.appendChild(dkTile("Overlap", ov.status || "unchecked", ov.evidence || "No evidence recorded."));
+    tiles.appendChild(dkTile("Proof", p.acceptance_check ? "Check written" : "No check recorded", p.acceptance_check || "Not recorded"));
+    a.appendChild(tiles);
+    var fold = el("details", "dkfold"); fold.appendChild(el("summary", "", "Details"));
+    function line(lbl, txt) { if (!txt) return; var q = el("p"); q.appendChild(el("span", "lbl", lbl)); q.appendChild(document.createTextNode(txt)); fold.appendChild(q); }
+    line("What it improves", p.improves); line("Cost and limits", p.costs_limits); line("Already have it? " + (ov.status || "unchecked"), ov.evidence);
+    line("How we'll know it works", p.acceptance_check);
+    if (p.paywalled === "yes") line("Clean-room plan (build our own, no copying)", p.clean_room);
+    line("Risks and conflicts", p.risks);
+    var src = el("details"); src.appendChild(el("summary", "", "Sources (" + ((p.sources || []).length) + ")")); var ul = el("ul");
+    (p.sources || []).forEach(function (s) {
+      var li2 = el("li"), label = (s.newsletter || "") + (s.item ? ": " + s.item : "") + ((s.ids && s.ids.length) ? " [" + s.ids.join(", ") + "]" : ""), u = safeUrl(s.url);
+      if (u) { var l = el("a", "", label || u); l.href = u; l.target = "_blank"; l.rel = "noopener noreferrer"; li2.appendChild(l); } else li2.appendChild(document.createTextNode(label));
+      ul.appendChild(li2);
+    });
+    src.appendChild(ul); fold.appendChild(src); a.appendChild(fold);
+    a.appendChild(real ? pickRow(p) : dkActions(p));
+    if (dkAllDone()) { var bk = el("button", "askbtn alt", "Back to summary"); bk.type = "button"; bk.addEventListener("click", function () { dkSel = null; dkHard = false; dkFocus = true; render(); }); var br = el("div", "trow"); br.appendChild(bk); a.appendChild(br); }
+    a.appendChild(threadPanel(p));
+    li.appendChild(a); return li;
+  }
+  function dkEnd() {
+    var all = Object.keys(proposals), c = { implement: 0, later: 0, dont: 0 };
+    all.forEach(function (id) { var k = dkChoice(id); if (c[k] != null) c[k]++; });
+    var s = el("section", "dkend"); s.setAttribute("aria-labelledby", "dkEndH");
+    var h = el("h2", "", "All decided"); h.id = "dkEndH"; s.appendChild(h);
+    s.appendChild(el("p", "", all.length + (all.length === 1 ? " idea has a decision." : " ideas have a decision.")));
+    var ul = el("ul", "dkcounts");
+    [["implement", "to implement"], ["later", "for later"], ["dont", "not to implement"]].forEach(function (r) {
+      var li = el("li"); li.dataset.k = r[0]; li.appendChild(el("b", "", c[r[0]])); li.appendChild(document.createTextNode(r[1])); ul.appendChild(li);
+    });
+    s.appendChild(ul);
+    var row = el("div", "trow"), x = el("button", "askbtn", "Execute Decision"); x.type = "button"; x.id = "dkExec"; x.addEventListener("click", execAll);
+    var m = el("span", "tstatus"); m.id = "dkExecMsg"; m.setAttribute("role", "status"); row.appendChild(x); row.appendChild(m); s.appendChild(row);
+    return s;
+  }
+  function renderDeck() {
+    dkSync();
+    var list = dkList(), cur = dkCur(list), end = !cur && dkAllDone(), listEl = $("list"), endEl = $("dkEnd");
+    dkRail(list, cur);
+    listEl.textContent = ""; endEl.textContent = ""; endEl.hidden = !end; $("execRow").hidden = end;
+    if (end) { endEl.appendChild(dkEnd()); renderExec(); }
+    else if (cur) listEl.appendChild(dkCard(cur));
+    var e = $("empty");
+    if (!dbReady) { e.hidden = false; return; }
+    if (!Object.keys(proposals).length && loaded) { e.hidden = false; e.textContent = "No proposals yet. Claude adds them after each newsletter sweep."; }
+    else if (!list.length) { e.hidden = false; e.textContent = "Nothing matches these filters."; }
+    else e.hidden = true;
+    if (dkFocus) { dkFocus = false; $("dkMain").focus({ preventScroll: true }); }
+  }
+
   function render() {
     renderSections();
     ibSync(); ibToggle();
@@ -1218,16 +1514,9 @@ input.premium-button-input {
     if (section === "inbox") { renderInbox(); return; }
     if (section === "finds") { renderFinds(); return; }
     $("execRow").hidden = false; $("dontAll").hidden = false;
-    renderTally(); renderChips(); renderExec();
-    if (typingNow()) { dirty = true; return; }
-    var list = $("list"); list.textContent = "";
-    var items = Object.keys(proposals).map(function (k) { return proposals[k]; }).filter(visible).sort(function (a, b) { return grp(a) - grp(b) || rank(a) - rank(b) || String(a.id).localeCompare(String(b.id)); });
-    items.forEach(function (p) { list.appendChild(card(p)); });
-    var e = $("empty");
-    if (!dbReady) { e.hidden = false; return; }
-    if (!Object.keys(proposals).length && loaded) { e.hidden = false; e.textContent = "No proposals yet. Claude adds them after each newsletter sweep."; }
-    else if (!items.length) { e.hidden = false; e.textContent = "Nothing matches these filters. If everything is decided you are caught up; decided cards are under Decided."; }
-    else e.hidden = true;
+    renderTally(); renderChips(); renderExec(); renderFunnel();
+    if (dkTyping()) { dirty = true; return; }
+    renderDeck();
   }
 
   function pendingExec() { return Object.keys(picks).filter(function (id) { var k = picks[id]; return k && k.choice === "implement" && !k.exec; }); }
@@ -1241,6 +1530,7 @@ input.premium-button-input {
     d.textContent = nd ? "Don't implement the rest (" + nd + ")" : "Don't implement the rest";
     d.title = "Marks every undecided card that Claude does not recommend as Don't implement, and hides it from the main list.";
     d.disabled = !db || !canWrite || !nd || !!writing.__dont;
+    var de = $("dkExec"); if (de) { de.textContent = b.textContent; de.disabled = b.disabled; $("dkExecMsg").textContent = m.textContent; }
   }
   function declineCandidates() { return Object.keys(proposals).filter(function (id) { return proposals[id].recommend !== "implement" && !(picks[id] && picks[id].choice); }); }
   function dontAll() {
@@ -1266,7 +1556,7 @@ input.premium-button-input {
     });
   }
   function start() {
-    ibBuild();
+    ibBuild(); dkKeys();
     $("execAll").addEventListener("click", execAll);
     $("dontAll").addEventListener("click", dontAll);
     render();

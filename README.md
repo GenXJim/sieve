@@ -4,7 +4,7 @@ AI tools change weekly, and the useful news is buried in a dozen newsletters. Si
 
 You decide with one click per card:
 
-- **Ideas to build** (changes to your own Claude setup): **Implement**, **Don't** or **Later**. Press **Execute Decision** and Claude builds the ones you chose, then reports on the card.
+- **Ideas to build** (changes to your own Claude setup): **Implement**, **Don't** or **Later**. Press **Execute Decision** and Claude builds the ones you chose, then reports on the card. They arrive as a deck, one idea at a time: **A**, **L** and **X** decide and move on, **Z** undoes, **J** and **K** or the arrow keys move between ideas.
 - **Tools worth a look**: **Try it** (Claude reads the tool's pages and tells you what it can reach and whether it fits, without installing anything), **Skip**, **Later**, or **Build our own** (Claude writes a behaviour spec from public information, then builds its own version from the spec without ever copying the original).
 
 It runs daily on new items only, remembers what you already ruled on so nothing repeats, and can show a once-a-day popup when new ideas are waiting. Nothing is installed, bought, sent or built without your click.

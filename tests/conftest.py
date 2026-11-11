@@ -84,7 +84,7 @@ def load(browser, page_file):
         page.on("pageerror", lambda e: page.errors.append(str(e)))
         page.goto(page_file.as_uri())
         if wait:
-            page.wait_for_selector("#list article.card, #empty:not([hidden])")
+            page.wait_for_selector("#list article.card, #dkEnd:not([hidden]), #empty:not([hidden])")
         return page
 
     yield _load

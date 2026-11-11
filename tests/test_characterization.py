@@ -19,7 +19,9 @@ def chip(page, name):
 
 def test_list_loads_recommended_first(load):
     page = load()
-    assert ids(page) == ["P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-08"]
+    # deck: the rail lists every proposal (decided ones muted); the card on screen is the first undecided
+    assert page.locator("#dkRail .dkrow").evaluate_all("els => els.map(e => e.dataset.id)") == ["P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-07", "P-08"]
+    assert ids(page) == ["P-01"]
     expect(page.locator("#tally")).to_contain_text("6 undecided")
     expect(page.locator("#empty")).to_be_hidden()
     assert page.errors == []
@@ -30,15 +32,14 @@ def test_list_loads_recommended_first(load):
 
 def test_implement_writes_and_moves_to_decided(load):
     page = load()
-    expect(chip(page, "Decided (1)")).to_be_visible()
+    expect(chip(page, "Decided (2)")).to_be_visible()   # the chip now counts every decision, as the header does
     card(page, "P-01").get_by_role("button", name="Implement", exact=True).click()
     page.wait_for_function("window.__writes.length >= 1")
     w = writes(page, "picks")[-1]
     assert (w["op"], w["id"], w["data"]["choice"]) == ("set", "P-01", "implement")
-    expect(page.locator("#list article.card")).to_have_count(6)
-    assert "P-01" not in ids(page)
-    expect(chip(page, "Decided (2)")).to_be_visible()
-    chip(page, "Decided (2)").click()
+    assert ids(page) == ["P-02"]   # the deck advances to the next undecided idea
+    expect(chip(page, "Decided (3)")).to_be_visible()
+    chip(page, "Decided (3)").click()
     c = card(page, "P-01")
     expect(c).to_contain_text("Your decision")
     expect(c.get_by_role("button", name=re.compile("^Change"))).to_be_visible()
@@ -56,6 +57,7 @@ def test_execute_decision_requests_build(load):
     assert w["data"]["choice"] == "implement" and w["data"]["exec"] == "requested"
     expect(page.locator("#execAll")).to_have_text("Execute Decision")
     expect(page.locator("#execAll")).to_be_disabled()
+    page.locator("#dkRail .dkrow[data-id='P-01']").click()   # the deck had moved on to P-02
     expect(card(page, "P-01")).to_contain_text("Queued to build")
 
 
@@ -74,19 +76,20 @@ def test_dont_rest_bulk_and_caught_up(load):
     assert all(w["data"]["choice"] == "dont" for w in bulk)
     expect(page.locator("#notice")).to_contain_text("3 ideas marked Don't implement")
     expect(page.locator("#list article.card")).to_have_count(0)
-    expect(page.locator("#empty")).to_contain_text("you are caught up")
+    expect(page.locator("#dkEnd")).to_contain_text("All decided")   # was: the empty line "you are caught up"
 
 
 def test_change_from_decided_deletes_pick(load):
     page = load()
-    chip(page, "Decided (1)").click()
+    chip(page, "Decided (2)").click()
+    page.locator("#dkRail .dkrow[data-id='P-07']").click()   # the deck opens on the first decided idea; pick P-07
     c = card(page, "P-07")
     expect(c).to_contain_text("Your decision")
     c.get_by_role("button", name=re.compile("^Change")).click()
     page.wait_for_function("window.__writes.length >= 1")
     w = writes(page, "picks")[-1]
     assert (w["op"], w["id"]) == ("delete", "P-07")
-    expect(chip(page, "Decided (0)")).to_be_visible()
+    expect(chip(page, "Decided (1)")).to_be_visible()
     expect(card(page, "P-07")).to_have_count(0)
 
 
@@ -162,7 +165,7 @@ def test_tab_reaches_pick_button_and_enter_activates(load):
     page.locator("h1").click()
     for _ in range(80):
         page.keyboard.press("Tab")
-        if page.evaluate("document.activeElement && document.activeElement.textContent === 'Implement' && document.activeElement.closest('article') && document.activeElement.closest('article').querySelector('.id').textContent"):
+        if page.evaluate("document.activeElement && document.activeElement.dataset.v === 'implement' && document.activeElement.closest('article') && document.activeElement.closest('article').querySelector('.id').textContent"):
             break
     else:
         raise AssertionError("Tab never reached an Implement button")
