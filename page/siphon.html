@@ -203,6 +203,15 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
 .fundone { margin: 2px 0 0; font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-size: 22px; line-height: 1.2; color: var(--acchi); }
 .fundone b:empty { display: none; }
 .fundone b { display: inline-block; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: .3em; }
+/* Check now: the funnel header's one action. It asks for the daily review by writing runs/check; a runner in a Claude Code session does the work. The status lines share one grid cell, so the cell is as tall as the tallest of them and a change of state moves nothing. No animation here. */
+.fun { flex-wrap: wrap; }
+.funtx { flex: 1 1 160px; }
+.chk { margin-left: auto; flex: 0 1 320px; min-width: 0; display: grid; justify-items: start; gap: 6px; }
+.chkmsg { display: grid; margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); min-width: 0; max-width: 100%; }
+.chkmsg > span { grid-area: 1 / 1; visibility: hidden; min-width: 0; overflow-wrap: anywhere; }
+.chkmsg > span.on { visibility: visible; }
+.chkmsg > span.chk-ok { color: var(--ink); }
+.chkmsg > span.chk-bad { color: var(--stop); }
 .dkgrid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .rail { min-width: 0; max-height: 72vh; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); padding: 6px; }
 .rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; position: relative; }
@@ -252,6 +261,7 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
   :root { --pad-lg: 16px; }
   #execMsg { flex-basis: 100%; }
   .ibtop .ibprog { order: 1; } .ibtop #ibKeys { order: 2; } .ibtop #ibExec, .ibtop #ibTools { order: 3; flex: 1 1 40%; }
+  .chk { flex-basis: 100%; margin-left: 0; }
   .dkgrid { display: block; }
   .rail { max-height: none; overflow: visible; border: 0; background: transparent; padding: 0; margin-bottom: var(--pad-sm); }
   .rail ol { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
@@ -395,7 +405,12 @@ input.premium-button-input {
       <p class="funline" id="dkLine"></p>
       <p class="fundone" id="dkDone"><b id="dkNum"></b><span id="dkOf"></span></p>
     </div>
+    <div class="chk">
+      <button class="askbtn alt" id="chkNow" type="button" aria-describedby="chkMsg">Check now</button>
+      <p class="chkmsg" id="chkMsg"><span data-k="idle" class="on">Runs the daily review. Takes a minute or two.</span><span data-k="ro">This view can only read, so it cannot start a check.</span><span data-k="req">Check requested. It starts when a Claude Code session is open.</span><span data-k="run">Checking…</span><span data-k="done" class="chk-ok"></span><span data-k="fail" class="chk-bad"></span><span aria-hidden="true">Checked 00:00: 99 new ideas, 99 new tools</span></p>
+    </div>
   </section>
+  <div class="sr" id="chkLive" aria-live="polite" aria-atomic="true"></div>
   <div id="inbox" hidden></div>
   <div id="settings" hidden></div>
   <div id="deck" class="deck">
@@ -1576,6 +1591,60 @@ input.premium-button-input {
     Object.keys(finds).forEach(function (id) { add(finds[id].source); });
     return Object.keys(seen).length;
   }
+  /* ---- Check now: ask for the daily review. The page cannot start Claude; it writes runs/check and the runner (the siphon-execute skill, in an open Claude Code session) claims it. Every line shown here is read from that one document. ---- */
+  var chk = null, chkWriting = false, chkTimer = null, chkSig = null, CHK_STALE = 3 * 3600 * 1000;
+  var CHK_TEXT = { ro: "This view can only read, so it cannot start a check.", intr: "The last check was interrupted. Press Check now to run it again.", nofail: "The check failed. No reason was recorded." };
+  function chkPad(n) { return (n < 10 ? "0" : "") + n; }
+  function chkCount(n) { return typeof n === "number" && isFinite(n) && n >= 0 && Math.floor(n) === n; }
+  function chkStart(d) {
+    var c = [d.started_at, String(d.claimed_by || "").replace(/^runner-/, ""), d.requested_at];
+    for (var i = 0; i < c.length; i++) { var t = Date.parse(c[i]); if (isFinite(t)) return t; }
+    return NaN;
+  }
+  /* what the document says, no more: running for over 3 hours counts as interrupted, as the runner treats it */
+  function chkView() {
+    var d = chk || {}, s = d.status;
+    if (s === "requested") return { kind: "requested" };
+    if (s === "running") { var t = chkStart(d); if (isFinite(t) && Date.now() - t > CHK_STALE) return { kind: "failed", stale: true }; return { kind: "running", t: t }; }
+    if (s === "done") return { kind: "done" };
+    if (s === "failed") return { kind: "failed" };
+    return { kind: "idle" };
+  }
+  function chkDoneText(d) {
+    var t = Date.parse(d.done_at), when = isFinite(t) ? " " + chkPad(new Date(t).getHours()) + ":" + chkPad(new Date(t).getMinutes()) : "", parts = [];
+    if (chkCount(d.new_ideas)) parts.push(d.new_ideas + (d.new_ideas === 1 ? " new idea" : " new ideas"));
+    if (chkCount(d.new_tools)) parts.push(d.new_tools + (d.new_tools === 1 ? " new tool" : " new tools"));
+    var note = typeof d.note === "string" ? d.note.trim() : "";
+    return parts.length ? "Checked" + when + ": " + parts.join(", ") + (note ? ". " + note : "") : "Checked" + (when ? when : "") + ". No counts were recorded." + (note ? " " + note : "");
+  }
+  function renderCheck() {
+    var b = $("chkNow"); if (!b) return;
+    var v = chkView(), k = v.kind, busy = k === "requested" || k === "running", d = chk || {};
+    var key = k === "idle" ? (canWrite ? "idle" : "ro") : k === "requested" ? "req" : k === "running" ? "run" : k === "done" ? "done" : "fail";
+    if (key === "done") $("chkMsg").querySelector("[data-k=done]").textContent = chkDoneText(d);
+    if (key === "fail") { var n = typeof d.note === "string" ? d.note.trim() : ""; $("chkMsg").querySelector("[data-k=fail]").textContent = v.stale ? CHK_TEXT.intr : n || CHK_TEXT.nofail; }
+    var shown = "";
+    Array.prototype.forEach.call($("chkMsg").children, function (s) { var on = s.dataset.k === key; s.classList.toggle("on", on); if (on) shown = s.textContent; });
+    b.disabled = !db || !canWrite || busy || chkWriting;
+    if (canWrite) b.removeAttribute("title"); else b.title = CHK_TEXT.ro;
+    var sig = key + "|" + shown;
+    if (chkSig !== null && sig !== chkSig) $("chkLive").textContent = shown;
+    chkSig = sig;
+    clearTimeout(chkTimer);
+    if (k === "running" && isFinite(v.t)) chkTimer = setTimeout(renderCheck, Math.max(1000, v.t + CHK_STALE - Date.now() + 1000));
+  }
+  function checkNow() {
+    if (!db || !canWrite || chkWriting) return;
+    var k = chkView().kind; if (k === "requested" || k === "running") return;
+    chkWriting = true; renderCheck();
+    var doc = { status: "requested", requested_at: new Date().toISOString() };
+    db.collection("runs").doc("check").set(doc).then(function () { chkWriting = false; chk = doc; renderCheck(); }, function (e) {
+      chkWriting = false;
+      if (e && e.code === "invalid_argument") canWrite = false;
+      showNotice(canWrite ? "Could not request the check. Try again." : "Could not request the check: this view can only read. Open the page from your own account to run it.");
+      render();
+    });
+  }
   function renderFunnel() {
     var f = $("dkFun"); f.hidden = !loaded; if (!loaded) return;
     var n = Object.keys(proposals).length, nf = Object.keys(finds).length, line = $("dkLine"), parts, done, of;
@@ -1599,6 +1668,7 @@ input.premium-button-input {
     });
     if ($("dkNum").textContent !== done) $("dkNum").textContent = done;
     if ($("dkOf").textContent !== of) $("dkOf").textContent = of;
+    renderCheck();
   }
 
   function dkDecide(choice) {
@@ -1833,6 +1903,7 @@ input.premium-button-input {
     ibBuild(); dkKeys();
     $("execAll").addEventListener("click", execAll);
     $("dontAll").addEventListener("click", dontAll);
+    $("chkNow").addEventListener("click", checkNow);
     render();
     var timer = setTimeout(function () { if (!loaded) showNotice("Can't reach the saved proposals yet. Still trying."); }, 10000);
     function done() { loaded = true; clearTimeout(timer); if ($("notice").textContent.indexOf("Can't reach") === 0) showNotice(""); }
@@ -1856,6 +1927,10 @@ input.premium-button-input {
       finds = m; render();
     }, function () {});
     db.collection("settings").onSnapshot(onSettingsSnapshot, function () { showNotice("Settings stopped updating. Reload the page."); });
+    db.collection("runs").onSnapshot(function (snap) {
+      var d = null; snap.docs.forEach(function (x) { if (x.id === "check") d = x.data() || {}; });
+      chk = d; renderCheck();
+    }, function () {});
     db.collection("findpicks").onSnapshot(function (snap) {
       var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data() || {}; });
       findpicks = m; render();

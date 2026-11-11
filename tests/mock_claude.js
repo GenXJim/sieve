@@ -53,6 +53,14 @@
       }
     };
   }
+  /* Plays another writer (the runner, a second tab): sets or, with null, deletes a doc and tells the listeners,
+     without adding to __writes, which records only what the page itself wrote. Seed a collection with
+     window.__seed = { runs: { check: {...} } }; an unseeded collection starts empty. */
+  window.__remote = function (path, id, data) {
+    store[path] = store[path] || {};
+    if (data == null) delete store[path][id]; else store[path][id] = clone(data);
+    fire(path);
+  };
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var caps = {
     db: { collection: collection },

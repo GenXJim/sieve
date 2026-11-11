@@ -5,6 +5,7 @@ AI tools change weekly, and the useful news is buried in a dozen newsletters. Si
 You decide with one click per card:
 
 - **Ideas to build** (changes to your own Claude setup): **Implement**, **Don't** or **Later**. Press **Execute Decision** and Claude builds the ones you chose, then reports on the card. They arrive as a deck, one idea at a time: **A**, **L** and **X** decide and move on, **Z** undoes, **J** and **K** or the arrow keys move between ideas.
+- **Check now** (in the header, on every tab): asks for the daily review right away instead of waiting for the schedule. The page cannot start Claude, so the button only writes a request; it starts when a Claude Code session is running `/siphon:siphon-execute`, the runner (the same one that builds your Implement picks). Without a runner the button stays on "Check requested" and nothing is read.
 - **Tools worth a look**: **Try it** (Claude reads the tool's pages and tells you what it can reach and whether it fits, without installing anything), **Skip**, **Later**, or **Build our own** (Claude writes a behaviour spec from public information, then builds its own version from the spec without ever copying the original).
 
 It runs daily on new items only, remembers what you already ruled on so nothing repeats, and can show a once-a-day popup when new ideas are waiting. Nothing is installed, bought, sent or built without your click.
@@ -22,13 +23,14 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 | Parser, digest, popup, hook installer, Mail.app add-on | `scripts/` |
 | Starter web sources | `sources.example.md` |
 | Data model and safety rules | `docs/` |
-| 66 page tests + 4 script tests | `tests/` |
+| 244 tests: the page (every tab, keys, layout, motion, contrast, Check now) and the scripts | `tests/` |
 
 ## Install and first run
 
 1. Add the plugin from its folder: `claude --plugin-dir /path/to/siphon-plugin` (or from a marketplace once one exists).
 2. Run `/siphon:siphon-setup`. It asks which newsletters to read, how to get the mail, which folders to compare ideas against (default `~/.claude` and `~/.codex`, plus any projects you name), then writes `~/.siphon/config.json` after you approve it. It can publish the page as a private artifact on your account, on your yes.
 3. Run `/siphon:siphon-daily-review`. Open the page, choose, then ask Claude to "execute my picks" (`/siphon:siphon-execute`).
+4. For the **Check now** and **Execute Decision** buttons to do anything, `/siphon:siphon-execute` has to be running in a Claude Code session: it is the runner that picks up what the page writes. Setup mentions it at the end and, like the daily review, leaves any schedule for you to set up.
 
 ## Intake methods
 
@@ -58,7 +60,7 @@ python3 -m pip install pytest playwright   # system Chrome is used; tests skip i
 python3 -m pytest -q tests
 ```
 
-Last run on the commit that added this line: 70 passed (see git log).
+Last run on the commit that added this line: 244 passed (see git log).
 
 ## Known limits
 
