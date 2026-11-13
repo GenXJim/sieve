@@ -24,7 +24,7 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 | Parser, digest, popup, hook installer, Mail.app add-on | `scripts/` |
 | Starter web sources | `sources.example.md` |
 | Data model and safety rules | `docs/` |
-| 541 tests (2 skipped by design): the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History, button roles, clamped long text, every button by click, Enter and Space), the skill and safety wording, and the scripts | `tests/` |
+| 549 tests (2 skipped by design): the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History, button roles, clamped long text, every button by click, Enter and Space), the skill and safety wording, and the scripts | `tests/` |
 
 ## Install and first run
 
@@ -61,7 +61,7 @@ python3 -m pip install pytest playwright   # system Chrome is used; tests skip i
 python3 -m pytest -q tests
 ```
 
-Last run on the commit that added this line: 539 passed, 2 skipped (see git log).
+Last run on the commit that added this line: 547 passed, 2 skipped (see git log).
 
 ## Known limits
 

@@ -276,3 +276,41 @@ def test_no_new_animation_for_the_clamp(load):
     more_in(tile(page, "Cost")).click()
     assert page.evaluate("document.getAnimations().length") == 0
     assert writes(page) == []
+
+
+# ---- "What it does" and the rule that no default block runs past three lines -------------------------
+
+@pytest.mark.parametrize("width", [1440, 390])
+@pytest.mark.parametrize("how", ["click", "enter", "space"])
+def test_what_it_does_is_two_lines_with_more_on_a_build_card(load, width, how):
+    page = load(viewport={"width": width, "height": 900}, mutate=long_p)
+    para = page.locator("#list article p", has=page.locator(".lbl", has_text="What it does"))
+    m = cl(page, "#list article p .cl")[0]
+    assert m["clamp"] == "2" and m["lines"] <= 2 and m["clamped"] and m["more"], m
+    how_to_press(page, more_in(para), how)
+    m = cl(page, "#list article p .cl")[0]
+    assert m["open"] and not m["clamped"] and m["lines"] > 2 and m["moreText"] == "Less", m
+
+
+BLOCKS = """() => { const out = []; const a = document.querySelector('#list article, #ibRegion article'); if (!a) return out;
+  a.querySelectorAll('p, .dktx, h2').forEach((e) => { if (!e.getClientRects().length || e.closest('details:not([open])') || e.querySelector('.cl') || e.classList.contains('cl')) return;
+    const lbl = e.querySelector(':scope > .lbl'), s = getComputedStyle(e), lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.5, h = e.getBoundingClientRect().height - (lbl ? lbl.getBoundingClientRect().height : 0);
+    out.push([(lbl ? lbl.textContent : e.className || e.tagName).slice(0, 24), Math.round(h / lh)]); });
+  return out; }"""
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_no_visible_block_of_text_runs_past_three_lines_unless_it_is_clamped(load, width):
+    page = load(viewport={"width": width, "height": 900}, mutate=long_all)
+    seen = 0
+    for tab, rail in [("Build ideas", "#dkRail"), ("Worth a look", "#dkRail"), ("Inbox", "#ibRail")]:
+        page.get_by_role("button", name=re.compile("^" + tab)).click()
+        page.wait_for_timeout(300)
+        ids = page.evaluate("(r) => [...document.querySelectorAll(r + ' .dkrow')].map(b => b.dataset.id)", rail)
+        for pid in ids:
+            page.locator("%s .dkrow[data-id='%s']" % (rail, pid)).click()
+            page.wait_for_timeout(200)
+            for label, lines in page.evaluate(BLOCKS):
+                seen += 1
+                assert lines <= 3, (tab, pid, width, label, lines)
+    assert seen > 20

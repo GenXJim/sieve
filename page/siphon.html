@@ -1789,7 +1789,7 @@ input.premium-button-input {
     a.appendChild(top); a.appendChild(h2); a.appendChild(clampBtn(h2, p.id + "|title", "the title"));
     var imp = p.recommend === "implement", v = el("p", "verdict cl rec-" + (imp ? "implement" : "dont")), vin = el("span");
     vin.appendChild(el("strong", "", "Recommended: " + (imp ? "implement" : "don't"))); vin.appendChild(document.createTextNode(p.why || "")); v.appendChild(vin); a.appendChild(v); a.appendChild(clampBtn(v, p.id + "|verdict", "the recommendation"));
-    if (p.what_it_does) { var w = el("p"); w.appendChild(el("span", "lbl", "What it does")); w.appendChild(document.createTextNode(p.what_it_does)); a.appendChild(w); }
+    if (p.what_it_does) a.appendChild(clPara("What it does", p.what_it_does, p.id + "|does"));
     var ov = p.overlap || {}, tiles = el("div", "dktiles"); tiles.setAttribute("role", "list");
     tiles.appendChild(dkTile("Cost", p.effort ? "Effort " + p.effort : "Effort not set", p.costs_limits || "Not recorded", p.id));
     tiles.appendChild(dkTile("Overlap", ov.status || "unchecked", ov.evidence || "No evidence recorded.", p.id));
