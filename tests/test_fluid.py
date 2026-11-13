@@ -412,7 +412,7 @@ def test_reduced_motion_no_animation_after_real_gestures(load):
     page.emulate_media(reduced_motion="reduce")
     page.keyboard.press("a"); page.keyboard.press("j")
     page.locator("#list details.dkfold > summary").click()
-    page.locator("#list article.card button").first.hover()
+    page.locator("#list article.card button:visible").first.hover()      # :visible, since a More button that has nothing to expand is hidden and now comes first
     for tab, name in TABS:
         page.get_by_role("button", name=re.compile("^" + name)).click()
         assert page.evaluate("document.getAnimations().length") == 0, tab

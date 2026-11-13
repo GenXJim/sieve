@@ -15,6 +15,7 @@ import pytest
 from playwright.sync_api import expect
 
 from conftest import writes
+from test_clamp import long_all
 from test_clear_board import cleared_seed, open_hist, rail
 from test_fluid import hscroll
 
@@ -24,7 +25,7 @@ SECONDARY = [r"^Don't implement the rest( \(\d+\))?$", r"^Check now$", r"^Later$
              r"^Decide again$", r"^Back to summary$", r"^Stop$"]
 QUIET = [r"^Remove$", r"^Details$", r"^Sources \(\d+\)$", r"^Discuss this idea( \(\d+\))?$", r"^More details$", r"^Source$", r"^Risks? ?(and conflicts)?$",
          r"^Cost: ", r"^Do we already have it\?", r"^Already have it\?", r"^How we would try it", r"^Clean-room plan", r"^The spec we are building from$",
-         r"^History \(\d+\)$"]
+         r"^History \(\d+\)$", r"^(More|Less)$"]
 CHIP = [r"^Build ideas$", r"^Worth a look( \(\d+\))?$", r"^Inbox( \(\d+\))?$", r"^Settings$", r"^To decide \(\d+\)$", r"^All$"]
 ROW = [r"^[PF]-\d+$"]
 TABLE = [("primary", PRIMARY), ("secondary", SECONDARY), ("quiet", QUIET), ("chip", CHIP), ("row", ROW)]
@@ -169,12 +170,22 @@ def sc_finds_after_decision(page):
     page.wait_for_timeout(300)
 
 
+def sc_long_collapsed(page):
+    pass                                              # the More buttons of clamped text
+
+
+def sc_long_expanded(page):
+    for b in page.locator("button.more:visible").all():
+        b.click()                                    # and the same buttons reading Less
+
+
 SCENARIOS = [("build", sc_build, None), ("build-decided-card", sc_build_decided_card, None), ("build-card-after-all-decided", sc_build_end, None),
              ("build-end-screen", sc_build_end_screen, None), ("build-history", sc_build_history, cleared_seed), ("finds", sc_finds, None),
              ("finds-skipped", sc_finds_skipped, None), ("finds-decided", sc_finds_decided, None), ("inbox", sc_inbox, approved_seed),
              ("settings", sc_settings, None),
              ("inbox-nothing-approved", sc_inbox_nothing_approved, None), ("inbox-after-decisions", sc_inbox_after_decisions, None),
-             ("build-streaming-stop-button", sc_build_streaming, None), ("finds-after-decision", sc_finds_after_decision, None)]
+             ("build-streaming-stop-button", sc_build_streaming, None), ("finds-after-decision", sc_finds_after_decision, None),
+             ("long-text-more", sc_long_collapsed, long_all), ("long-text-less", sc_long_expanded, long_all)]
 
 
 @pytest.mark.parametrize("width", [1440, 390])
@@ -185,6 +196,8 @@ def test_every_visible_button_and_summary_has_exactly_one_role_and_the_role_look
     open_all_folds(page)
     rows = page.evaluate(ENUM_JS)
     assert len(rows) >= 6, (name, rows)
+    if name.startswith("long-text"):
+        assert any(r["label"] == ("More" if name.endswith("more") else "Less") for r in rows), (name, [r["label"] for r in rows])
     problems = []
     for r in rows:
         want = expected_role(r["label"])

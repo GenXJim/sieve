@@ -232,7 +232,7 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
 .dkrow { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; width: 100%; text-align: left; font: inherit; font-size: 13px; line-height: 1.3; color: var(--ink-2); background: transparent; border: 1px solid transparent; border-radius: var(--r-md); padding: 8px 10px; min-height: var(--tap); cursor: pointer; }
 .dkrow:hover { border-color: var(--line); }
 .dkrow .dkid { font-family: var(--mono); font-size: 12px; align-self: start; padding-top: 1px; }
-.dkrow .dkt { min-width: 0; overflow-wrap: anywhere; }
+.dkrow .dkt { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .dkrow .dkv { grid-column: 2; min-height: 1.3em; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .dkrow[data-state="open"] { color: var(--ink); }
 .dkrow[aria-current="true"] { border-color: var(--acc); color: var(--acchi); }
@@ -253,7 +253,16 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
 .dktile { min-width: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); padding: var(--pad-sm); }
 .dklbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 .dkval { display: block; font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; font-size: 20px; line-height: 1.2; color: var(--acchi); }
-.dktx { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 13px; color: var(--ink); }
+.dktx { font-size: 13px; color: var(--ink); }
+/* Clamps: long text shows 2 lines (a card title 3 on a phone) with an ellipsis, and a More button (a quiet button, never a trap) opens all of it in place. */
+.cl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; overflow-wrap: anywhere; }
+.cl.open { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.cl.cl-title { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.more { display: flex; align-items: center; align-self: flex-start; min-height: var(--tap); margin: -10px 0 -10px -6px; padding: 0 6px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--acchi); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.more[hidden] { display: none; }
+.more:hover { background: color-mix(in srgb, var(--chrome) 6%, transparent); }
+.dktile { display: flex; flex-direction: column; }
+.verdict.cl + .more { margin-top: -6px; margin-bottom: 6px; }
 .dkfold { margin: 10px 0 0; }
 .dkfold p { max-width: 70ch; }
 .dkactions kbd { font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; margin-left: 8px; border: 1px solid currentColor; border-radius: var(--r-xs); opacity: .85; }
@@ -284,15 +293,15 @@ input.swi:checked::after { transform: translateX(20px); background: var(--bg); }
   .rail li { flex: 0 0 168px; min-width: 0; }
   .dkrow { height: 100%; border-color: var(--line); background: var(--surface); }
   .dkrow[aria-current="true"] { background: transparent; }
-  .dkrow .dkt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .dktiles { grid-template-columns: 1fr; }
   .dkmain article.card h2 { font-size: 24px; }
+  .cl.cl-title:not(.open) { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 }
 @media (max-width: 480px) { .dkactions kbd { display: none; } }
 /* Motion: short, purposeful, CSS only. Nothing moves until the first key, tap or click (the page loads still); everything here is inside no-preference; the reduce block below also zeroes anything else. */
 @media (prefers-reduced-motion: no-preference) {
   :root { interpolate-size: allow-keywords; }
-  :root.live :is(.chip, .pickbtn, .askbtn, .dkrow, .sopt, .tag, .dktile, .sremove, summary) { transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease), filter .15s var(--ease), transform .15s var(--ease); }
+  :root.live :is(.chip, .pickbtn, .askbtn, .dkrow, .sopt, .tag, .dktile, .sremove, summary, .more) { transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease), filter .15s var(--ease), transform .15s var(--ease); }
   :root.live .dkglide.ready { transition: transform .2s var(--ease), width .2s var(--ease), height .2s var(--ease); }
   :root.live input.swi { transition: background-color .15s var(--ease), border-color .15s var(--ease); }
   :root.live input.swi::after { transition: transform .15s var(--ease), background-color .15s var(--ease); }
@@ -707,14 +716,11 @@ input.premium-button-input {
     if (p.moved_from) top.appendChild(el("span", "tag", "Moved from " + p.moved_from));
     if (p.depth_note && p.depth_note !== "full article") top.appendChild(el("span", "tag", "Read: " + p.depth_note));
     a.appendChild(top);
-    a.appendChild(el("h2", "", p.title));
-    var d = el("p"); d.appendChild(el("span", "lbl", "What it does")); d.appendChild(document.createTextNode(p.what_it_does || "")); a.appendChild(d);
-    var im = el("p"); im.appendChild(el("span", "lbl", "What it improves")); im.appendChild(document.createTextNode(p.improves || "")); a.appendChild(im);
-    var w = el("p"); w.appendChild(el("span", "lbl", "Why " + (p.recommend === "implement" ? "implement" : "not")));
-    w.appendChild(document.createTextNode(p.why || "")); a.appendChild(w);
-
-    if (p.costs_limits) { var cl = el("p"); cl.appendChild(el("span", "lbl", "Cost and limits")); cl.appendChild(document.createTextNode(p.costs_limits)); a.appendChild(cl); }
-    if (p.acceptance_check) { var ac = el("p"); ac.appendChild(el("span", "lbl", "How we'll know it works")); ac.appendChild(document.createTextNode(p.acceptance_check)); a.appendChild(ac); }
+    var h2 = el("h2", "cl cl-title", p.title); a.appendChild(h2); a.appendChild(clampBtn(h2, p.id + "|title", "the title"));
+    a.appendChild(clPara("What it does", p.what_it_does || "", p.id + "|does")); a.appendChild(clPara("What it improves", p.improves || "", p.id + "|improves"));
+    a.appendChild(clPara("Why " + (p.recommend === "implement" ? "implement" : "not"), p.why || "", p.id + "|why"));
+    if (p.costs_limits) a.appendChild(clPara("Cost and limits", p.costs_limits, p.id + "|cost"));
+    if (p.acceptance_check) a.appendChild(clPara("How we'll know it works", p.acceptance_check, p.id + "|proof"));
     var ov = p.overlap || {};
     var dt = el("details"); dt.appendChild(el("summary", "", "Already have it? " + (ov.status || "unchecked")));
     dt.appendChild(el("p", "", ov.evidence || "No evidence recorded.")); a.appendChild(dt);
@@ -800,11 +806,12 @@ input.premium-button-input {
     var ah = f.already_have || {};
     if (ah.status && ah.status !== "none") top.appendChild(el("span", "tag", ah.status === "installed" ? "Already installed" : "Partly have it"));
     if (f.depth_note && f.depth_note !== "full page") top.appendChild(el("span", "tag", "Read: " + f.depth_note));
-    a.appendChild(top); a.appendChild(el("h2", "", f.title));
+    var h2 = el("h2", "cl cl-title", f.title);
+    a.appendChild(top); a.appendChild(h2); a.appendChild(clampBtn(h2, f.id + "|title", "the title"));
     var ahv = f.already_have || {}, vparts = [cm === "free" ? "Free" : cm === "unknown" ? "Cost unknown" : cm === "paid" ? "Paid" : "Freemium", ahv.status === "installed" ? "already installed" : ahv.status && ahv.status !== "none" ? "partly have it" : "we don't have it"];
     a.appendChild(el("p", "verdict", vparts.join(" \u00b7 ")));
     var dbox = el("details", "moredet"); dbox.appendChild(el("summary", "", "More details"));
-    function line(lbl, txt) { if (!txt) return; var p = el("p"); p.appendChild(el("span", "lbl", lbl)); p.appendChild(document.createTextNode(txt)); a.appendChild(p); }
+    function line(lbl, txt) { if (!txt) return; a.appendChild(clPara(lbl, txt, f.id + "|" + lbl)); }
     function det(sum, txt) { if (!txt) return; var d = el("details"); d.appendChild(el("summary", "", sum)); d.appendChild(el("p", "", txt)); dbox.appendChild(d); }
     line("What it is", f.what_it_is); line("Why for you", f.why_for_you); line("What we found when we tried it", fp.result);
     det("Cost: " + cm, ((f.cost && f.cost.evidence) || "") + (f.license ? " License: " + f.license : ""));
@@ -1088,7 +1095,7 @@ input.premium-button-input {
       var imp = it.data.recommend === "implement";
       d.className += imp ? " go" : " stop"; head = "Recommended: " + (imp ? "implement" : "don't"); body = it.data.why || "";
     } else { d.className += " find"; head = "Why for you"; body = it.data.why_for_you || ""; }
-    d.appendChild(el("strong", "", head)); d.appendChild(document.createTextNode(body)); return d;
+    d.appendChild(el("strong", "", head)); var bt = el("span", "cl", body); d.appendChild(bt); d.appendChild(clampBtn(bt, it.id + "|reason", head)); return d;
   }
   function ibActions(it) {
     var isF = it.kind === "f", row = el("div", "picks ibactions"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + it.data.title);
@@ -1485,10 +1492,10 @@ input.premium-button-input {
       var pr = box.cloneNode(false); pr.removeAttribute("id"); pr.removeAttribute("tabindex"); pr.setAttribute("aria-hidden", "true"); pr.setAttribute("inert", "");
       pr.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;min-height:0;width:" + box.clientWidth + "px";
       box.parentNode.appendChild(pr); probing = true;
-      try { items.forEach(function (it) { pr.textContent = ""; mk(pr, it); s.h = Math.max(s.h, Math.ceil(pr.getBoundingClientRect().height)); }); }
+      try { items.forEach(function (it) { pr.textContent = ""; mk(pr, it); fitClamps(pr); s.h = Math.max(s.h, Math.ceil(pr.getBoundingClientRect().height)); }); }
       finally { probing = false; box.parentNode.removeChild(pr); }
     }
-    var h = Math.ceil(box.getBoundingClientRect().height); if (h > s.h) s.h = h;
+    var h = Math.ceil(box.getBoundingClientRect().height); if (h > s.h && !box.querySelector(".cl.open")) s.h = h;      /* an expanded text never sets the held height */
     box.style.minHeight = s.h + "px";
   }
   function railHold(nav, key) {
@@ -1509,7 +1516,7 @@ input.premium-button-input {
       ol = el("ol"); var g = el("div", "dkglide"); g.setAttribute("aria-hidden", "true"); ol.appendChild(g);
       items.forEach(function (it) {
         var li = el("li"), b = el("button", "dkrow"); b.type = "button"; b.dataset.id = it.id;
-        b.appendChild(el("span", "dkid", it.id)); b.appendChild(el("span", "dkt", it.title)); b.appendChild(el("span", "dkv"));
+        b.appendChild(el("span", "dkid", it.id)); b.appendChild(el("span", "dkt", it.title)); b.appendChild(el("span", "dkv")); b.title = it.title;
         b.addEventListener("click", function () { onPick(it.id); });
         li.appendChild(b); ol.appendChild(li);
       });
@@ -1518,7 +1525,7 @@ input.premium-button-input {
     var rows = ol.querySelectorAll(".dkrow"), at = null;
     items.forEach(function (it, i) {
       var b = rows[i], v = b.lastChild;
-      b.dataset.state = it.state; b.children[1].textContent = it.title;
+      b.dataset.state = it.state; b.children[1].textContent = it.title; b.title = it.title;
       if (it.id === curId) { b.setAttribute("aria-current", "true"); at = b; } else b.removeAttribute("aria-current");
       v.className = "dkv " + it.cls; if (v.textContent !== it.label) v.textContent = it.label;
     });
@@ -1734,9 +1741,29 @@ input.premium-button-input {
       "build|" + list.map(function (p) { return p.id; }).join(","), "build|" + filter.view + "|" + filter.target);
   }
 
-  function dkTile(lbl, val, txt) {
-    var t = el("div", "dktile"); t.setAttribute("role", "listitem");
-    t.appendChild(el("span", "dklbl", lbl)); t.appendChild(el("b", "dkval", val)); t.appendChild(el("span", "dktx", txt)); return t;
+  /* ---- clamps: open state is kept per card part, so a redraw does not close what you opened ---- */
+  var xp = {};
+  function setOpen(t, b, on, what) { t.classList.toggle("open", on); b.textContent = on ? "Less" : "More"; b.setAttribute("aria-expanded", on ? "true" : "false"); b.setAttribute("aria-label", (on ? "Less: " : "More: ") + what); }
+  function clampBtn(t, key, what) {
+    var b = el("button", "more", "More"); b.type = "button"; b.hidden = true; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "More: " + what);
+    b.addEventListener("click", function () { var on = !t.classList.contains("open"); xp[key] = on; setOpen(t, b, on, what); });
+    if (!probing && xp[key]) setOpen(t, b, true, what);
+    return b;
+  }
+  /* a paragraph with a label and clamped text; the More button follows the text inside the paragraph */
+  function clPara(lbl, text, key) {
+    var p = el("p"), t = el("span", "cl", text); p.appendChild(el("span", "lbl", lbl)); p.appendChild(t); p.appendChild(clampBtn(t, key, lbl)); return p;
+  }
+  /* More shows only where the text really is cut (scrollHeight beyond clientHeight) or is open; measured after every draw and when fonts arrive */
+  function fitClamps(root) {
+    Array.prototype.forEach.call(root.querySelectorAll(".cl"), function (t) {
+      var b = t.nextElementSibling; if (!b || !b.classList.contains("more")) return;
+      b.hidden = !(t.classList.contains("open") || t.scrollHeight > t.clientHeight + 1);
+    });
+  }
+  function dkTile(lbl, val, txt, pid) {
+    var t = el("div", "dktile"); t.setAttribute("role", "listitem"); t.dataset.k = lbl;
+    t.appendChild(el("span", "dklbl", lbl)); t.appendChild(el("b", "dkval", val)); var x = el("span", "dktx cl", txt); t.appendChild(x); t.appendChild(clampBtn(x, pid + "|" + lbl, lbl)); return t;
   }
   function dkActions(p) {
     var row = el("div", "picks dkactions"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Your choice for " + p.title);
@@ -1758,14 +1785,15 @@ input.premium-button-input {
     if (isWaiting(p.id)) top.appendChild(el("span", "tag pay", "Waiting on Claude Code"));
     if (p.moved_from) top.appendChild(el("span", "tag", "Moved from " + p.moved_from));
     if (p.depth_note && p.depth_note !== "full article") top.appendChild(el("span", "tag", "Read: " + p.depth_note));
-    a.appendChild(top); a.appendChild(el("h2", "", p.title));
-    var imp = p.recommend === "implement", v = el("p", "verdict rec-" + (imp ? "implement" : "dont"));
-    v.appendChild(el("strong", "", "Recommended: " + (imp ? "implement" : "don't"))); v.appendChild(document.createTextNode(p.why || "")); a.appendChild(v);
+    var h2 = el("h2", "cl cl-title", p.title);
+    a.appendChild(top); a.appendChild(h2); a.appendChild(clampBtn(h2, p.id + "|title", "the title"));
+    var imp = p.recommend === "implement", v = el("p", "verdict cl rec-" + (imp ? "implement" : "dont")), vin = el("span");
+    vin.appendChild(el("strong", "", "Recommended: " + (imp ? "implement" : "don't"))); vin.appendChild(document.createTextNode(p.why || "")); v.appendChild(vin); a.appendChild(v); a.appendChild(clampBtn(v, p.id + "|verdict", "the recommendation"));
     if (p.what_it_does) { var w = el("p"); w.appendChild(el("span", "lbl", "What it does")); w.appendChild(document.createTextNode(p.what_it_does)); a.appendChild(w); }
     var ov = p.overlap || {}, tiles = el("div", "dktiles"); tiles.setAttribute("role", "list");
-    tiles.appendChild(dkTile("Cost", p.effort ? "Effort " + p.effort : "Effort not set", p.costs_limits || "Not recorded"));
-    tiles.appendChild(dkTile("Overlap", ov.status || "unchecked", ov.evidence || "No evidence recorded."));
-    tiles.appendChild(dkTile("Proof", p.acceptance_check ? "Check written" : "No check recorded", p.acceptance_check || "Not recorded"));
+    tiles.appendChild(dkTile("Cost", p.effort ? "Effort " + p.effort : "Effort not set", p.costs_limits || "Not recorded", p.id));
+    tiles.appendChild(dkTile("Overlap", ov.status || "unchecked", ov.evidence || "No evidence recorded.", p.id));
+    tiles.appendChild(dkTile("Proof", p.acceptance_check ? "Check written" : "No check recorded", p.acceptance_check || "Not recorded", p.id));
     a.appendChild(tiles);
     var fold = el("details", "dkfold"); fold.appendChild(el("summary", "", "Details"));
     function line(lbl, txt) { if (!txt) return; var q = el("p"); q.appendChild(el("span", "lbl", lbl)); q.appendChild(document.createTextNode(txt)); fold.appendChild(q); }
@@ -1886,6 +1914,7 @@ input.premium-button-input {
     var fk = dkFocus || ibFocus ? null : focusKey();      /* a decision that asked for focus on the card keeps its own say */
     renderCore();
     renderHistory();
+    fitClamps(document);
     focusBack(fk);
     fxApply(section === "inbox" ? $("inbox") : section === "settings" ? $("settings") : $("deck"), "tab", section);
   }
@@ -1902,6 +1931,8 @@ input.premium-button-input {
     renderDeck();
   }
   /* a new width changes where everything sits: forget the measured heights and the rail's glide positions, then draw again */
+  window.addEventListener("load", function () { fitClamps(document); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitClamps(document); });
   var lastW = window.innerWidth, rzT = null;
   window.addEventListener("resize", function () {
     clearTimeout(rzT);
