@@ -104,3 +104,60 @@ def test_readme_install_leads_with_the_two_slash_commands():
 def test_readme_says_buttons_only_act_while_the_runner_runs():
     install = README.split("## Install and first run", 1)[1].split("\n## ", 1)[0]
     assert re.search(r"Execute Decision\*\* and \*\*Check now\*\* only act while a Claude Code session (is running|runs) `/sieve:sieve-execute`", install)
+
+
+# Gaps a fresh agent hit running setup as a new user on 10 Dec 2026 (SIEVE_CONFIG sandbox, eml_folder).
+
+def _step(n):
+    m = re.search(r"\n%s\. \*\*.*?(?=\n\d+b?\. \*\*|\n## )" % re.escape(n), SETUP, re.S)
+    assert m, n
+    return m.group(0)
+
+
+def test_sandbox_config_moves_only_the_data_folder_default():
+    s = _step("1")
+    assert re.search(r"data folder default", s, re.I)
+    assert re.search(r"compar\w+ folders? (still )?default to the real", s, re.I)
+    assert "derive every default path" not in SETUP
+
+
+def test_interview_asks_every_question_the_config_needs():
+    s = _step("2")
+    for q in (r"no-added-cost", r"inbox cleanup", r"popup", r"own projects"):
+        assert re.search(q, s, re.I), q
+
+
+def test_template_has_no_placeholder_project_target_and_keeps_the_cleanup_switch():
+    s = _step("3")
+    assert '"project"' not in s
+    assert '"trash_read": false' in s
+    assert re.search(r'"label"', s.split("```json", 1)[1].split("```", 1)[0])
+
+
+def test_page_settings_use_the_newsletter_label():
+    assert "the config keeps its slug" not in SETUP
+    assert re.search(r"`name` is the newsletter's `label`", SETUP)
+
+
+def test_plugin_root_fallback_is_explained():
+    assert re.search(r"two folders up from this SKILL\.md", SETUP)
+
+
+def test_eml_folder_is_created_only_after_the_yes():
+    s2 = _step("2")
+    assert not re.search(r"offer to create it \(an empty folder is fine\)", s2)
+    assert re.search(r"created in step 4", s2)
+
+
+def test_empty_eml_folder_tells_the_user_how_to_fill_it():
+    s = _step("6")
+    assert re.search(r"save .*\.eml", s, re.I)
+
+
+def test_next_steps_can_say_nothing_is_scheduled():
+    assert re.search(r"or that neither is", _step("7"))
+
+
+def test_description_mentions_the_override():
+    head = SETUP.split("---", 2)[1]
+    assert "$SIEVE_CONFIG" in head

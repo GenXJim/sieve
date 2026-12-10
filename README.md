@@ -22,7 +22,7 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 | Parser, catch-up window, link resolver, page index, digest, popup, hook installer, Mail.app add-on | `scripts/` |
 | Starter web sources | `sources.example.md` |
 | Data model and safety rules | `docs/` |
-| 573 tests (2 skipped by design): the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History, button roles, clamped long text, every button by click, Enter and Space), the skill and safety wording, and the scripts | `tests/` |
+| 582 tests (2 skipped by design): the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History, button roles, clamped long text, every button by click, Enter and Space), the skill and safety wording, and the scripts | `tests/` |
 
 ## Install and first run
 
