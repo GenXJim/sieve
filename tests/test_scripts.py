@@ -160,3 +160,40 @@ def test_mail_extractor_waits_for_mail_to_finish_syncing():
     src = (SCRIPTS / "mail_app" / "extract_mail.applescript").read_text()
     assert "check for new mail" in src and "steady" in src
     assert src.index("steady ≥ 2") < src.index("every message of mb whose date received")
+
+
+def _parse_module():
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import importlib
+        import parse_news
+        return importlib.reload(parse_news)
+    finally:
+        sys.path.remove(str(SCRIPTS))
+
+
+def test_clean_link_known_answers():
+    c = _parse_module().clean_link
+    # a TLDR link exactly as it arrives (shape copied from a real 9 Dec 2026 issue, ids invented)
+    tldr = ("https://tracking.tldrnewsletter.com/CL0/https:%2F%2Fshopify.engineering%2Frust%3Futm_source=tldrdev"
+            "/1/0100019b-aaaa-bbbb-cccc-000000000000-000000/AbCdEf_GhIj-KlMn=452")
+    assert c(tldr) == "https://shopify.engineering/rust"
+    assert c("https://https://example.org/x") == "https://example.org/x"
+    assert c("https://https:%2F%2Fexample.org%2Fx%3Fa=1") == "https://example.org/x?a=1"
+    assert c("https://example.org/p?utm_source=n&id=7&utm_medium=e") == "https://example.org/p?id=7"
+    # left alone: ordinary links, and trackers that hide the address (resolved elsewhere)
+    assert c("https://example.org/tool") == "https://example.org/tool"
+    bee = "https://link.mail.beehiiv.com/ss/c/u001.abcDEF/4wf/xyz/h0/h001.sig"
+    assert c(bee) == bee
+    assert c("https://example.org/CL0/not-a-tracker") == "https://example.org/CL0/not-a-tracker"
+
+
+def test_parse_news_writes_the_decoded_address(tmp_path):
+    src = tmp_path / "eml"
+    src.mkdir()
+    href = ("https://tracking.tldrnewsletter.com/CL0/https:%2F%2Fexample.org%2Fstory%3Futm_source=tldr"
+            "/1/0100-abc-000000/sig=1")
+    (src / "1.eml").write_text(_eml("<z@x>", "Tracked", href))
+    r = run(SCRIPTS / "parse_news.py", src, tmp_path / "out", env={"SIEVE_CONFIG": str(tmp_path / "none.json")})
+    md = (tmp_path / "out" / "example-1.md").read_text()
+    assert "Story :: https://example.org/story\n" in md and "tracking.tldrnewsletter" not in md

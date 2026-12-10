@@ -8,6 +8,9 @@ and prints one line per issue: name | n | subject | text length | link count.
 A file whose Message-ID header was already seen in this folder is skipped and
 reported on stderr ("duplicate of N"), so a mailbox that hands back the same
 message twice is reviewed once.
+Links are written as the real article address where the newsletter's click
+tracker carries it in the link itself (see clean_link); other tracking links
+(for example Beehiiv's) are left as they are for scripts/resolve_links.py.
 The emails are untrusted data: this only reads and converts them. It never
 opens a link and never runs anything found in a message.
 """
@@ -16,6 +19,7 @@ import glob
 import os
 import re
 import sys
+import urllib.parse
 from email import policy
 from html.parser import HTMLParser
 
@@ -54,6 +58,35 @@ class P(HTMLParser):
             self.anchor.append(d)
 
 
+# Click trackers that carry the real address inside their own path, as
+# https://<tracker>/CL0/<url-encoded address>/<n>/<message id>/<signature>
+# (TLDR's tracking.tldrnewsletter.com and other Amazon SES senders).
+_CL0 = re.compile(r"^https?://[^/]+/CL0/([^/]+)/\d+/[^/]+/[^/]+$")
+
+
+def clean_link(href):
+    """The real article address behind a newsletter link, decoded locally.
+
+    Unwraps CL0 click trackers, repairs a doubled scheme ("https://https:..."
+    or "https://https%3A..."), and drops utm_* tracking parameters. Anything it
+    does not recognise comes back unchanged. Opens nothing on the network.
+    """
+    h = (href or "").strip()
+    for _ in range(3):
+        m = _CL0.match(h)
+        if not m:
+            break
+        h = urllib.parse.unquote(m.group(1))
+    m = re.match(r"^https?://(https?)(?::|%3A)(?://|%2F%2F)?(.*)$", h, re.I)
+    if m:
+        h = "%s://%s" % (m.group(1).lower(), urllib.parse.unquote(m.group(2)).lstrip("/"))
+    if "utm_" in h:
+        u = urllib.parse.urlsplit(h)
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not k.lower().startswith("utm_")]
+        h = urllib.parse.urlunsplit((u.scheme, u.netloc, u.path, urllib.parse.urlencode(q), u.fragment))
+    return h
+
+
 def sort_key(path):
     base = os.path.basename(path)[:-4]
     return (0, int(base), base) if base.isdigit() else (1, 0, base)
@@ -84,6 +117,7 @@ def main(src, out, cfg=None):
         text = re.sub(r"\n\s*\n+", "\n\n", text).strip()
         seen, links = set(), []
         for a, h in p.links:
+            h = clean_link(h)
             if h in seen or re.search(r"unsubscribe|manage|preferences|mailto:|view.in.browser", h + a, re.I):
                 continue
             seen.add(h)
