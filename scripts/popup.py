@@ -3,7 +3,8 @@
 native macOS window if the daily review left new feature ideas unseen.
 
 State files live in the data dir from ~/.sieve/config.json:
-  pending.json      {"count": N, "implement": M, "finds": K, "titles": [...]}  written by the daily review
+  pending.json      {"count": N, "implement": M, "finds": K, "titles": [...],
+                     "missed_days": D, "missed_since": "YYYY-MM-DD"}       written by the daily review
   popup-state.json  {"last_shown": "YYYY-MM-DD"}                               written here
 
 The hook returns at once (the window is a detached child), prints nothing, and
@@ -52,6 +53,9 @@ def message(p):
     k = int(p.get("finds", 0))
     if k:
         lines.append("%d tool%s or skill%s worth a look." % (k, "s" if k != 1 else "", "s" if k != 1 else ""))
+    miss = int(p.get("missed_days", 0) or 0)
+    if miss:
+        lines.append("The daily review did not run for %d day%s (last run %s)." % (miss, "s" if miss != 1 else "", p.get("missed_since") or "unknown"))
     for t in (p.get("titles") or [])[:3]:
         lines.append("  - " + str(t)[:90])
     return "\n".join(lines)
@@ -78,6 +82,8 @@ def dialog(p, demo, cfg):
         pp = os.path.join(d, "pending.json")
         p = load(pp, p)
         p["count"], p["implement"], p["finds"], p["titles"] = 0, 0, 0, []
+        p.pop("missed_days", None)
+        p.pop("missed_since", None)
         save(pp, p)
 
 
@@ -100,7 +106,7 @@ def main():
     state, pend = load(state_path, {}), load(os.path.join(d, "pending.json"), {"count": 0})
     if demo:
         pend = {"count": 6, "implement": 1, "titles": ["Sample idea one", "Sample idea two"]}
-    elif state.get("last_shown") == today or int(pend.get("count", 0)) <= 0:
+    elif state.get("last_shown") == today or (int(pend.get("count", 0)) <= 0 and int(pend.get("missed_days", 0) or 0) <= 0):
         return
     if not demo:
         state["last_shown"] = today

@@ -32,10 +32,10 @@ The config always supplies `data_dir` and `artifact_url`; the page supplies the 
 ## Steps
 
 1. **Read the ledger** `<data_dir>/ledger.json` (`{"issues": [{subject, date, from}]}`).
-2. **Get the mail, last 3 days.** Make `W=<data_dir>/work/$(date +%F)/{eml,parsed}`.
-   - `gmail`: for each configured sender, `search_threads` with `from:<sender_match> newer_than:3d`, then `get_thread` for each hit. Save each message's text to `$W/eml/N.eml` (write an RFC 822 header block with From, Subject, Date, then the body) so step 3 treats all intake methods alike. Do not label, archive, reply or trash anything here.
-   - `eml_folder`: copy the `.eml` files modified in the last 3 days to `$W/eml` (copy, never move).
-   - `mail_app` (macOS only): `osascript "${CLAUDE_PLUGIN_ROOT}/scripts/mail_app/extract_mail.applescript" 3 "$W/eml" "<mail_account>" "<mail_mailbox>" <each sender_match>`.
+2. **Get the mail since the last issue you saw.** Run `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/window.py" --record` and use its `days` as DAYS below (from the newest ledger issue to today, at least 3, at most 14). With `--record` it also appends `missed N days` to `runs.log` and stores `missed_days` in `pending.json` when the last run is over 2 days old, so the popup shows the gap; say the gap in your log line, and if `uncovered_days` is above 0 say those days were not read. Make `W=<data_dir>/work/$(date +%F)/{eml,parsed}`.
+   - `gmail`: for each configured sender, `search_threads` with `from:<sender_match> newer_than:<DAYS>d`, then `get_thread` for each hit. Save each message's text to `$W/eml/N.eml` (write an RFC 822 header block with From, Subject, Date, then the body) so step 3 treats all intake methods alike. Do not label, archive, reply or trash anything here.
+   - `eml_folder`: copy the `.eml` files modified in the last DAYS days to `$W/eml` (copy, never move).
+   - `mail_app` (macOS only): `osascript "${CLAUDE_PLUGIN_ROOT}/scripts/mail_app/extract_mail.applescript" DAYS "$W/eml" "<mail_account>" "<mail_mailbox>" <each sender_match>`.
    Then run `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/parse_news.py" "$W/eml" "$W/parsed"`.
 3. **New issues.** An issue is new when its subject and date are not both in the ledger. If none are new, append `date: 0 new issues` to `runs.log` and stop. Send no message.
 4. **Read each new issue whole, then each editorial item's article** with WebFetch. Skip sponsors, jobs and sign-up blocks and list them as skipped in the log.
