@@ -1,0 +1,16 @@
+{
+  "name": "sieve",
+  "owner": {
+    "name": "3ECHO9 Media LLC"
+  },
+  "metadata": {
+    "description": "Sieve: AI newsletter review that puts checked ideas on one private page."
+  },
+  "plugins": [
+    {
+      "name": "sieve",
+      "source": "./",
+      "description": "Reads your AI newsletters and official changelogs, checks each idea against what you already have, and puts the survivors on one private page."
+    }
+  ]
+}

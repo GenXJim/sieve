@@ -19,14 +19,14 @@ It runs daily on new items only, remembers what you already ruled on so nothing 
 | --- | --- |
 | Skills: setup, daily review, execute, build-own | `skills/` |
 | The picks page (single HTML file) | `page/sieve.html` |
-| Parser, digest, popup, hook installer, Mail.app add-on | `scripts/` |
+| Parser, catch-up window, link resolver, page index, digest, popup, hook installer, Mail.app add-on | `scripts/` |
 | Starter web sources | `sources.example.md` |
 | Data model and safety rules | `docs/` |
-| 549 tests (2 skipped by design): the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History, button roles, clamped long text, every button by click, Enter and Space), the skill and safety wording, and the scripts | `tests/` |
+| 568 tests (2 skipped by design): the page (every tab, keys, layout, motion, contrast, Check now, clearing the board, History, button roles, clamped long text, every button by click, Enter and Space), the skill and safety wording, and the scripts | `tests/` |
 
 ## Install and first run
 
-1. Add the plugin from its folder: `claude --plugin-dir /path/to/sieve-plugin` (or from a marketplace once one exists).
+1. Install it. From GitHub, in Claude Code: `/plugin install sieve --marketplace GenXJim/sieve`. From a local copy, in a terminal: `claude plugin marketplace add /path/to/sieve-plugin` then `claude plugin install sieve@sieve` (or try it for one session with `claude --plugin-dir /path/to/sieve-plugin`). An installed copy does not change when the folder or the repository does: run `claude plugin marketplace update sieve` and then `claude plugin update sieve@sieve` to pick up changes.
 2. Run `/sieve:sieve-setup`. It asks which newsletters to read, how to get the mail, which folders to compare ideas against (default `~/.claude` and `~/.codex`, plus any projects you name), then writes `~/.sieve/config.json` after you approve it. It can publish the page as a private artifact on your account, on your yes.
 3. Run `/sieve:sieve-daily-review`. Open the page, choose, then ask Claude to "execute my picks" (`/sieve:sieve-execute`).
 4. For the **Check now** and **Execute Decision** buttons to do anything, `/sieve:sieve-execute` has to be running in a Claude Code session: it is the runner that picks up what the page writes. Setup mentions it at the end and, like the daily review, leaves any schedule for you to set up.
@@ -59,7 +59,7 @@ python3 -m pip install pytest playwright   # system Chrome is used; tests skip i
 python3 -m pytest -q tests
 ```
 
-Last run on the commit that added this line: 547 passed, 2 skipped (see git log).
+Last run on the commit that added this line: 566 passed, 2 skipped (see git log).
 
 ## Known limits
 
