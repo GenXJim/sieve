@@ -22,19 +22,31 @@ def test_no_per_thread_yes_is_left_in_the_cleanup_rules():
 
 
 def test_the_rule_says_the_execute_click_is_the_approval_and_keeps_its_limits():
+    # Changed 10 Dec 2026: the cleanup procedure moved from the daily review to the runner, so the
+    # review (scheduled, Check now or check-only) can never move mail. The limits are asserted on the runner.
     review = TEXT["skills/sieve-daily-review/SKILL.md"]
     run = TEXT["skills/sieve-execute/SKILL.md"]
     safe = TEXT["docs/SAFETY.md"]
-    for t in (review, safe):
+    for t in (run, safe):
         assert "Execute" in t and re.search(r"no per-thread (yes|question)", t), t[:80]
     assert "Clear the inbox after Execute" in run and "no per-thread question" in run
-    for t in (review, run, safe):
+    for t in (run, safe):
         assert re.search(r"never empt", t, re.I)
         assert "Check now" in t
-    assert "safety.trash_read" in review and "safety.trash_read" in run
-    assert "every idea and tool" in review and "every idea and tool" in safe
-    assert "configured senders" in review and "configured senders" in safe
-    assert "`dry` mode first" in review and "dry run first" in run
+    assert "safety.trash_read" in run
+    assert "every idea and tool" in run and "every idea and tool" in safe
+    assert "configured senders" in run and "configured senders" in safe
+    assert "`dry` mode first" in run and "dry run first" in run
+
+
+def test_the_review_never_moves_mail_and_has_a_check_only_mode():
+    review = TEXT["skills/sieve-daily-review/SKILL.md"]
+    assert "This review never moves mail" in review
+    assert not re.search(r"trash_mail\.applescript|trash action|go to the Trash straight away", review)
+    assert "check-only" in review and "No article reading, no database writes" in review
+    assert "WITHOUT `--record`" in review
+    run = TEXT["skills/sieve-execute/SKILL.md"]
+    assert "trash_mail.applescript" in run and "skip the inbox cleanup in step 7" not in run
 
 
 def test_the_settings_switch_says_it_plainly():
