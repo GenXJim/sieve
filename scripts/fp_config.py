@@ -25,14 +25,14 @@ DEFAULTS = {
 
 
 def target_ids(cfg=None):
-    cfg = cfg or load()
+    cfg = load() if cfg is None else cfg
     return [str(t.get("id")) for t in cfg.get("targets") or DEFAULTS["targets"] if isinstance(t, dict) and t.get("id")]
 
 
 def target_for(name, cfg=None):
     """(target, moved_from) for a target a reviewer chose: a retired target maps to its
     replacement and reports where it came from; an unknown target becomes "other"."""
-    cfg = cfg or load()
+    cfg = load() if cfg is None else cfg
     name = str(name or "").strip().lower()
     retired = {str(k).lower(): str(v) for k, v in (cfg.get("retired_targets") or {}).items()}
     if name in retired:
@@ -55,14 +55,14 @@ def load():
 
 
 def data_dir(cfg=None):
-    cfg = cfg or load()
+    cfg = load() if cfg is None else cfg
     return os.path.expanduser(cfg.get("data_dir") or DEFAULTS["data_dir"])
 
 
 def sender_name(sender, cfg=None):
     """Short name for a From header: the configured name whose sender_match
     appears in it, else the sender's domain label, else 'newsletter'."""
-    cfg = cfg or load()
+    cfg = load() if cfg is None else cfg
     low = (sender or "").lower()
     for n in cfg.get("newsletters", []):
         if n.get("sender_match", "").lower() in low and n.get("sender_match"):

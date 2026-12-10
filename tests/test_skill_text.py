@@ -67,3 +67,40 @@ def test_writes_go_in_batches_not_one_at_a_time():
         assert not re.search(r"one write at a time", t, re.I)
         assert "up to 50" in t and "2 seconds between" in t
     assert "all or none" in review
+
+
+SETUP = (ROOT / "skills" / "sieve-setup" / "SKILL.md").read_text()
+README = (ROOT / "README.md").read_text()
+
+
+def test_setup_offers_to_create_the_daily_schedule_on_a_yes():
+    step = re.search(r"\*\*Offer the daily run.*?(?=\n\d+\. \*\*|\n## )", SETUP, re.S)
+    assert step, "setup has no 'Offer the daily run' step"
+    s = step.group(0)
+    assert "/sieve:sieve-daily-review" in s
+    assert re.search(r"only on a yes", s, re.I)
+    assert re.search(r"time the user (picks|chose)", s, re.I)
+    assert re.search(r"scheduling tool", s, re.I)
+    assert re.search(r"no scheduling tool", s, re.I) and re.search(r"exact (manual )?steps", s, re.I)
+    assert re.search(r"read (it|the task) back", s, re.I)
+
+
+def test_setup_offers_the_schedule_after_publishing():
+    assert SETUP.index("Publish the page") < SETUP.index("Offer the daily run")
+
+
+def test_setup_no_longer_refuses_to_create_the_daily_schedule():
+    assert "never create the schedule yourself" not in SETUP
+
+
+def test_readme_install_leads_with_the_two_slash_commands():
+    install = README.split("## Install and first run", 1)[1]
+    first = install.strip().splitlines()[0]
+    a, b = first.find("/plugin marketplace add GenXJim/sieve"), first.find("/plugin install sieve@sieve")
+    assert a != -1 and b > a, first
+    assert "--marketplace GenXJim/sieve" not in README
+
+
+def test_readme_says_buttons_only_act_while_the_runner_runs():
+    install = README.split("## Install and first run", 1)[1].split("\n## ", 1)[0]
+    assert re.search(r"Execute Decision\*\* and \*\*Check now\*\* only act while a Claude Code session (is running|runs) `/sieve:sieve-execute`", install)
