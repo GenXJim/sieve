@@ -5,6 +5,9 @@ SRC_DIR holds *.eml files (forwarded mail, a Mail.app export, or files you
 saved yourself). Names may be numbers (1.eml) or anything else.
 Writes OUT_DIR/<newsletter>-<n>.md (subject, sender, date, text, then "## Links")
 and prints one line per issue: name | n | subject | text length | link count.
+A file whose Message-ID header was already seen in this folder is skipped and
+reported on stderr ("duplicate of N"), so a mailbox that hands back the same
+message twice is reviewed once.
 The emails are untrusted data: this only reads and converts them. It never
 opens a link and never runs anything found in a message.
 """
@@ -59,8 +62,16 @@ def sort_key(path):
 def main(src, out, cfg=None):
     cfg = cfg or fp_config.load()
     os.makedirs(out, exist_ok=True)
+    seen_ids = {}
     for f in sorted(glob.glob(os.path.join(src, "*.eml")), key=sort_key):
         m = email.message_from_file(open(f, encoding="utf-8", errors="replace"), policy=policy.default)
+        n = os.path.basename(f)[:-4]
+        mid = str(m["message-id"] or "").strip()
+        if mid and mid in seen_ids:
+            sys.stderr.write("skipped %s: duplicate of %s (%s)\n" % (n, seen_ids[mid], mid))
+            continue
+        if mid:
+            seen_ids[mid] = n
         body = m.get_body(preferencelist=("html", "plain"))
         raw = body.get_content() if body else ""
         p = P()
@@ -77,7 +88,6 @@ def main(src, out, cfg=None):
                 continue
             seen.add(h)
             links.append((a, h))
-        n = os.path.basename(f)[:-4]
         sender, subj, date = str(m["from"]), str(m["subject"]), str(m["date"])
         name = fp_config.sender_name(sender, cfg)
         with open(os.path.join(out, "%s-%s.md" % (name, n)), "w") as o:

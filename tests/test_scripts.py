@@ -127,3 +127,36 @@ def test_from_settings_base_keeps_setup_only_fields_and_bad_docs_raise():
                 {"compare_dirs": [{"path": "../up", "on": True}]}):
         with pytest.raises(ValueError):
             mod.from_settings(bad)
+
+
+def _eml(mid, subj, href="https://example.org/a"):
+    head = "From: Example Digest <news@digest.example.org>\nSubject: %s\nDate: Mon, 07 Dec 2026 07:00:00 +0000\n" % subj
+    if mid:
+        head += "Message-ID: %s\n" % mid
+    return head + 'Content-Type: text/html; charset=utf-8\n\n<p>Body</p><p><a href="%s">Story</a></p>\n' % href
+
+
+def test_parse_news_drops_a_repeated_message_id(tmp_path):
+    src = tmp_path / "eml"
+    src.mkdir()
+    (src / "1.eml").write_text(_eml("<a@x>", "First"))
+    (src / "2.eml").write_text(_eml("<b@x>", "Second"))
+    (src / "3.eml").write_text(_eml("<a@x>", "First"))   # Mail handed back message 1 again
+    (src / "4.eml").write_text(_eml("", "No id"))         # no Message-ID: never treated as a duplicate
+    (src / "5.eml").write_text(_eml("", "No id"))
+    r = run(SCRIPTS / "parse_news.py", src, tmp_path / "out", env={"SIEVE_CONFIG": str(tmp_path / "none.json")})
+    assert r.returncode == 0, r.stderr
+    assert [l.split(" | ")[1] for l in r.stdout.splitlines()] == ["1", "2", "4", "5"]
+    assert "skipped 3: duplicate of 1 (<a@x>)" in r.stderr
+    assert not (tmp_path / "out" / "example-3.md").exists()
+
+
+def test_mail_extractor_keeps_each_message_id_once():
+    src = (SCRIPTS / "mail_app" / "extract_mail.applescript").read_text()
+    assert "set seenIds to {}" in src and "seenIds contains hid" in src and "message id of m" in src
+
+
+def test_mail_extractor_waits_for_mail_to_finish_syncing():
+    src = (SCRIPTS / "mail_app" / "extract_mail.applescript").read_text()
+    assert "check for new mail" in src and "steady" in src
+    assert src.index("steady ≥ 2") < src.index("every message of mb whose date received")
