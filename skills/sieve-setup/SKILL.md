@@ -41,9 +41,12 @@ Sieve reads the user's AI newsletters, checks each idea against what they alread
      "intake": {"method": "gmail", "eml_folder": "", "mail_account": "", "mail_mailbox": ""},
      "artifact_url": "",
      "existing_features_dirs": ["~/.claude", "~/.codex"],
-     "no_added_cost_rule": true
+     "no_added_cost_rule": true,
+     "targets": [{"id": "claude", "label": "Claude"}, {"id": "codex", "label": "Codex"}, {"id": "project", "label": "Your project"}, {"id": "other", "label": "Other"}],
+     "retired_targets": {}
    }
    ```
+   `targets` are what a proposal can be aimed at. Ask whether they want their own projects listed (a short id in lowercase letters, digits and hyphens, and a label); keep `claude`, `codex` and `other`. `retired_targets` maps a target they no longer build for to the one that replaces it (for example `{"old-app": "new-app"}`); leave it `{}` unless they name one.
    `no_added_cost_rule: true` means the review only recommends Implement for ideas that need no new subscription, paid API or licence; ask whether to keep it [yes].
 
 4. **Show it, wait for yes, then write.** Show the config and also list the data folder and files you will create. Create the data folder, write the config, and create these files if absent: `ledger.json` containing `{"issues": []}`, `web-ledger.json` containing `{}`, `pending.json` containing `{"count": 0, "implement": 0, "finds": 0, "titles": []}`, and an empty `runs.log`. Copy `${CLAUDE_PLUGIN_ROOT}/sources.example.md` to `<data_dir>/sources.md` if that file is absent. It lists the web sources the daily review reads. If that path does not resolve (the variable came through unsubstituted or the file is missing), do not search the disk: create `sources.md` with the one line `# Web sources: add one URL per line`, and tell the user the starter list was not found. Read every file back (`ls -l` and `cat`) and show the user the listing.

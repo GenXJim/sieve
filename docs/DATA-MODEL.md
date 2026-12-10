@@ -14,7 +14,7 @@ The page reads seven collections from the artifact's database. The skills write 
 
 ## proposals/P-NN
 
-`id`, `title`, `target` (`claude`, `codex`, `project`, `other`), `what_it_does` (2 plain sentences), `improves` (1 sentence), `overlap` `{status: none|partial|exists, evidence}`, `recommend` (`implement`|`dont`), `why`, `effort` (`S`|`M`|`L`), `paywalled` (`yes`|`no`|`unclear`), `clean_room` (text or empty), `sources` `[{ids: [], newsletter, item, url}]`, `risks`, `depth_note` (`full article`|`blurb only`|`search only`), and for every `implement`: `costs_limits`, `acceptance_check`, `ready` (`true`|`false`). Also `batch` (a date such as `6 Nov 2026`), `rank` = `-(YYYYMMDD as an integer) * 100 + k` with k counting from 1 so newer ideas sort first, and optionally `moved_from` (shown as a tag).
+`id`, `title`, `target` (one of the ids in the config's `targets`; the default list is `claude`, `codex`, `project`, `other`, and a user names their own projects there), `what_it_does` (2 plain sentences), `improves` (1 sentence), `overlap` `{status: none|partial|exists, evidence}`, `recommend` (`implement`|`dont`), `why`, `effort` (`S`|`M`|`L`), `paywalled` (`yes`|`no`|`unclear`), `clean_room` (text or empty), `sources` `[{ids: [], newsletter, item, url}]`, `risks`, `depth_note` (`full article`|`blurb only`|`search only`), and for every `implement`: `costs_limits`, `acceptance_check`, `ready` (`true`|`false`). Also `batch` (a date such as `6 Nov 2026`), `rank` = `-(YYYYMMDD as an integer) * 100 + k` with k counting from 1 so newer ideas sort first, and optionally `moved_from` (shown as a tag).
 
 ## finds/F-NN
 

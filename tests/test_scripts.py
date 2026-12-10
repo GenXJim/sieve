@@ -197,3 +197,25 @@ def test_parse_news_writes_the_decoded_address(tmp_path):
     r = run(SCRIPTS / "parse_news.py", src, tmp_path / "out", env={"SIEVE_CONFIG": str(tmp_path / "none.json")})
     md = (tmp_path / "out" / "example-1.md").read_text()
     assert "Story :: https://example.org/story\n" in md and "tracking.tldrnewsletter" not in md
+
+
+def test_targets_come_from_the_config():
+    mod = _settings_module()
+    cfg = {"targets": [{"id": "claude"}, {"id": "codex"}, {"id": "studio-app", "label": "Studio"}, {"id": "other"}],
+           "retired_targets": {"old-app": "studio-app"}}
+    assert mod.target_ids(cfg) == ["claude", "codex", "studio-app", "other"]
+    assert mod.target_for("studio-app", cfg) == ("studio-app", None)
+    assert mod.target_for("Old-App", cfg) == ("studio-app", "old-app")      # retired: replaced, origin kept
+    assert mod.target_for("project", cfg) == ("other", None)               # not in this user's list
+    assert mod.target_ids({}) == ["claude", "codex", "project", "other"]   # defaults when the config has none
+
+
+def test_the_plugin_names_no_private_product():
+    # The author's own product names, rot13 so this file does not contain them either.
+    import codecs
+    names = [codecs.decode(n, "rot13") for n in ("terraoyvtug", "fbybperj", "fbyb-perj", "qverpgbe ncc")]
+    for path in ROOT.rglob("*"):
+        if path.is_file() and ".git" not in path.parts and ".pytest_cache" not in path.parts and path.suffix in (".md", ".py", ".html", ".json", ".applescript", ".js"):
+            low = path.read_text(errors="replace").lower()
+            for n in names:
+                assert n not in low, (path, n)

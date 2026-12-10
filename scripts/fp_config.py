@@ -15,7 +15,29 @@ DEFAULTS = {
     "intake": {"method": "gmail"},  # gmail | eml_folder | mail_app
     "artifact_url": "",
     "existing_features_dirs": ["~/.claude", "~/.codex"],
+    # What a proposal can be aimed at. The ids are what the page shows on each card;
+    # a user names their own projects here (setup asks), so the plugin never names any.
+    "targets": [{"id": "claude", "label": "Claude"}, {"id": "codex", "label": "Codex"},
+                {"id": "project", "label": "Your project"}, {"id": "other", "label": "Other"}],
+    # A target the user retired, and where its ideas go now (the proposal keeps moved_from).
+    "retired_targets": {},
 }
+
+
+def target_ids(cfg=None):
+    cfg = cfg or load()
+    return [str(t.get("id")) for t in cfg.get("targets") or DEFAULTS["targets"] if isinstance(t, dict) and t.get("id")]
+
+
+def target_for(name, cfg=None):
+    """(target, moved_from) for a target a reviewer chose: a retired target maps to its
+    replacement and reports where it came from; an unknown target becomes "other"."""
+    cfg = cfg or load()
+    name = str(name or "").strip().lower()
+    retired = {str(k).lower(): str(v) for k, v in (cfg.get("retired_targets") or {}).items()}
+    if name in retired:
+        return retired[name], name
+    return (name, None) if name in target_ids(cfg) else ("other", None)
 
 
 def config_path():
