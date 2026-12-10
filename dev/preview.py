@@ -1,6 +1,6 @@
 """Local preview: serves the page with the fake claude.ai and sample data so you can look at it and restyle it.
 Run: python3 dev/preview.py   then open http://127.0.0.1:18791
-The page file is re-read on every reload, so edits to page/siphon.html show immediately."""
+The page file is re-read on every reload, so edits to page/sieve.html show immediately."""
 import http.server, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -12,7 +12,7 @@ def build():
             "finds": {f["id"]: f for f in j("finds.json")}, "findpicks": j("findpicks.json"), "threads": j("threads.json"), "settings": {"main": j("settings.json")}}
     head = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
             '<script>window.__seed=%s;</script><script>%s</script></head><body>\n' % (json.dumps(seed), (ROOT / "tests" / "mock_claude.js").read_text()))
-    return (head + (ROOT / "page" / "siphon.html").read_text() + "\n</body></html>\n").encode()
+    return (head + (ROOT / "page" / "sieve.html").read_text() + "\n</body></html>\n").encode()
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):

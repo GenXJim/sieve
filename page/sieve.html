@@ -1,4 +1,4 @@
-<title>Siphon</title>
+<title>Sieve</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -407,7 +407,7 @@ input.premium-button-input {
 
 <div class="wrap">
   <header>
-    <h1>Siphon</h1>
+    <h1>Sieve</h1>
     <p class="sub">AI newsletter ideas, checked against your setup.</p>
   </header>
   <div class="bar" id="bar">
@@ -448,7 +448,7 @@ input.premium-button-input {
   </div>
   <p class="empty" id="empty">Loading proposals. Each card will show what a feature does, what it improves, whether something like it already exists, and where the idea came from.</p>
   <details class="hist" id="hist" hidden><summary></summary><ul class="hlist"></ul></details>
-  <p class="feedback" id="feedback" hidden>Tried Siphon? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
+  <p class="feedback" id="feedback" hidden>Tried Sieve? <a id="feedbackLink" target="_blank" rel="noopener noreferrer">Tell us if it is useful or if it sucks</a>, and what to improve.</p>
 </div>
 
 <script>
@@ -1257,7 +1257,7 @@ input.premium-button-input {
     root.textContent = ""; sBuilt = true;
 
     var grid = el("div", "sgrid"); root.appendChild(grid);
-    var nl = sCard("newsletters", "1. Newsletters to read", "Siphon reads only the senders you list. Add the name as it appears in your inbox. The status shows what Claude found at its last daily check; this page cannot read your mailbox.");
+    var nl = sCard("newsletters", "1. Newsletters to read", "Sieve reads only the senders you list. Add the name as it appears in your inbox. The status shows what Claude found at its last daily check; this page cannot read your mailbox.");
     draft.newsletters.forEach(function (n) {
       var r = sRow({ name: n.name }), nm = el("div", "sname"); nm.appendChild(el("b", "", n.name)); nm.appendChild(el("span", "smut", "Sender contains: " + n.sender_match)); r.appendChild(nm);
       r.appendChild(el("span", "schip" + (n.status === "found" ? " found" : ""), NL_STATUS[n.status] || NL_STATUS.unchecked));
@@ -1271,7 +1271,7 @@ input.premium-button-input {
     });
     grid.appendChild(nl);
 
-    var ic = sCard("intake", "2. Where your email comes from", "Siphon never sees your password. Claude connects through the option you pick.");
+    var ic = sCard("intake", "2. Where your email comes from", "Sieve never sees your password. Claude connects through the option you pick.");
     var fs = el("fieldset", "sopts"), lg = el("legend", "sr", "Email source"); fs.appendChild(lg);
     METHODS.forEach(function (m) {
       var lab = el("label", "sopt"), r = el("input"); r.type = "radio"; r.name = "intake"; r.value = m[0]; r.checked = draft.intake.method === m[0];
@@ -1294,7 +1294,7 @@ input.premium-button-input {
       var base = "web-" + slugMatch(hostOf(v)), n = 1, id; do { id = base + "-" + n++; } while (draft.sources.some(function (y) { return y.id === id; }));
       draft.sources.push({ id: id, name: hostOf(v), url: v, on: true }); return null;
     });
-    wc.appendChild(el("p", "shelp", "Some sites block automated reading. Siphon skips those and tells you which.")); grid.appendChild(wc);
+    wc.appendChild(el("p", "shelp", "Some sites block automated reading. Sieve skips those and tells you which.")); grid.appendChild(wc);
 
     var dc = sCard("dirs", "4. What to compare ideas against", "Claude looks here to see whether you already have a tool, skill or setting.");
     draft.compare_dirs.forEach(function (x) {
@@ -1587,7 +1587,7 @@ input.premium-button-input {
     Object.keys(finds).forEach(function (id) { add(finds[id].source); });
     return Object.keys(seen).length;
   }
-  /* ---- Check now: ask for the daily review. The page cannot start Claude; it writes runs/check and the runner (the siphon-execute skill, in an open Claude Code session) claims it. Every line shown here is read from that one document. ---- */
+  /* ---- Check now: ask for the daily review. The page cannot start Claude; it writes runs/check and the runner (the sieve-execute skill, in an open Claude Code session) claims it. Every line shown here is read from that one document. ---- */
   var chk = null, chkWriting = false, chkTimer = null, chkSig = null, CHK_STALE = 3 * 3600 * 1000;
   var CHK_TEXT = { ro: "This view can only read, so it cannot start a check.", intr: "The last check was interrupted. Press Check now to run it again.", nofail: "The check failed. No reason was recorded." };
   function chkPad(n) { return (n < 10 ? "0" : "") + n; }

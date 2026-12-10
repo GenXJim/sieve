@@ -30,7 +30,7 @@ The page reads seven collections from the artifact's database. The skills write 
 
 ## runs/check (set by the page, then by the runner)
 
-One document. The Check now button `set`s `{status: "requested", requested_at}` (ISO time) only while the document is absent, `done`, `failed`, or `running` for over 3 hours. The runner (the siphon-execute skill) then merges, each write pinned to the version it read:
+One document. The Check now button `set`s `{status: "requested", requested_at}` (ISO time) only while the document is absent, `done`, `failed`, or `running` for over 3 hours. The runner (the sieve-execute skill) then merges, each write pinned to the version it read:
 
 - claim: `{status: "running", claimed_by: "runner-<ISO>", started_at}`; skipped if refused.
 - finish: `{status: "done", done_at, new_ideas, new_tools, note}` (integers; `note` at most 240 characters), or `{status: "failed", done_at, note}`.

@@ -15,8 +15,8 @@ SKELETON_TAIL = "\n</body></html>\n"
 
 
 def page_source() -> pathlib.Path:
-    """SIPHON_PAGE overrides which page file is under test."""
-    return pathlib.Path(os.environ.get("SIPHON_PAGE") or ROOT / "page" / "siphon.html")
+    """SIEVE_PAGE overrides which page file is under test."""
+    return pathlib.Path(os.environ.get("SIEVE_PAGE") or ROOT / "page" / "sieve.html")
 
 
 def load_seed() -> dict:

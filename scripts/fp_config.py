@@ -1,16 +1,16 @@
-"""Shared config loader for the Siphon scripts.
+"""Shared config loader for the Sieve scripts.
 
-The config file is ~/.siphon/config.json, written by the
-siphon-setup skill. Override its location with SIPHON_CONFIG
+The config file is ~/.sieve/config.json, written by the
+sieve-setup skill. Override its location with SIEVE_CONFIG
 (used by the tests). Nothing here talks to the network.
 """
 import json
 import os
 
-DEFAULT_PATH = "~/.siphon/config.json"
+DEFAULT_PATH = "~/.sieve/config.json"
 DEFAULTS = {
     "version": 1,
-    "data_dir": "~/.siphon",
+    "data_dir": "~/.sieve",
     "newsletters": [],            # [{"name": "tldr", "sender_match": "tldrnewsletter"}]
     "intake": {"method": "gmail"},  # gmail | eml_folder | mail_app
     "artifact_url": "",
@@ -19,7 +19,7 @@ DEFAULTS = {
 
 
 def config_path():
-    return os.path.expanduser(os.environ.get("SIPHON_CONFIG") or DEFAULT_PATH)
+    return os.path.expanduser(os.environ.get("SIEVE_CONFIG") or DEFAULT_PATH)
 
 
 def load():

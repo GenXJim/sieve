@@ -2,12 +2,12 @@
 """UserPromptSubmit hook: once per calendar day, on your first prompt, show a
 native macOS window if the daily review left new feature ideas unseen.
 
-State files live in the data dir from ~/.siphon/config.json:
+State files live in the data dir from ~/.sieve/config.json:
   pending.json      {"count": N, "implement": M, "finds": K, "titles": [...]}  written by the daily review
   popup-state.json  {"last_shown": "YYYY-MM-DD"}                               written here
 
 The hook returns at once (the window is a detached child), prints nothing, and
-never blocks or alters the prompt. "Open Siphon" opens the artifact URL
+never blocks or alters the prompt. "Open Sieve" opens the artifact URL
 from the config and clears the pending count; "Later" keeps it for tomorrow.
 macOS only (uses osascript); on any other system it does nothing.
 Run with --demo to see the window with sample text without touching state.
@@ -24,7 +24,7 @@ import fp_config  # noqa: E402
 ASK = """on run argv
   tell application "System Events"
     activate
-    set r to display dialog (item 1 of argv) with title "Siphon" buttons {"Later", "Open Siphon"} default button "Open Siphon" giving up after 120
+    set r to display dialog (item 1 of argv) with title "Sieve" buttons {"Later", "Open Sieve"} default button "Open Sieve" giving up after 120
     return (button returned of r) & "|" & (gave up of r)
   end tell
 end run"""
@@ -64,7 +64,7 @@ def dialog(p, demo, cfg):
         out = r.stdout.strip()
     except Exception:
         return
-    opened = out.startswith("Open Siphon")
+    opened = out.startswith("Open Sieve")
     code = None
     url = cfg.get("artifact_url") or ""
     if opened and url.startswith("https://"):

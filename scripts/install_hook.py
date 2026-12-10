@@ -6,7 +6,7 @@ usage: python3 install_hook.py [--settings PATH] [--dry-run]
 
 What it does:
   1. Copies popup.py and fp_config.py to <data dir>/bin/ (a stable path that
-     survives plugin updates; the data dir comes from ~/.siphon/config.json).
+     survives plugin updates; the data dir comes from ~/.sieve/config.json).
   2. Adds ONE UserPromptSubmit command hook for that copy to the settings file
      (default ~/.claude/settings.json). Nothing else in the file is touched.
 Safe to re-run: does nothing if the hook is already there. Saves a dated backup
@@ -34,7 +34,7 @@ path = os.path.expanduser(a.settings)
 bindir = os.path.join(fp_config.data_dir(), "bin")
 target = os.path.join(bindir, "popup.py")
 CMD = 'python3 "%s"' % target
-entry = {"type": "command", "command": CMD, "timeout": 5, "statusMessage": "feature picks check"}
+entry = {"type": "command", "command": CMD, "timeout": 5, "statusMessage": "Sieve check"}
 
 with open(path) as f:
     cfg = json.loads(f.read())
@@ -55,7 +55,7 @@ if a.dry_run:
     print("Dry run. Would copy popup.py and fp_config.py to %s and add this hook to %s:" % (bindir, path))
     print(json.dumps(entry, indent=2))
     sys.exit(0)
-backup = "%s.bak-%s-siphon" % (path, datetime.date.today().isoformat())
+backup = "%s.bak-%s-sieve" % (path, datetime.date.today().isoformat())
 shutil.copy2(path, backup)
 with open(path, "w") as f:
     f.write(out)

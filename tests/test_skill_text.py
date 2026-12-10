@@ -4,8 +4,8 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TEXT = {n: (ROOT / n).read_text() for n in ["skills/siphon-daily-review/SKILL.md", "skills/siphon-execute/SKILL.md", "docs/SAFETY.md", "docs/DATA-MODEL.md", "README.md"]}
-PAGE = (ROOT / "page" / "siphon.html").read_text()
+TEXT = {n: (ROOT / n).read_text() for n in ["skills/sieve-daily-review/SKILL.md", "skills/sieve-execute/SKILL.md", "docs/SAFETY.md", "docs/DATA-MODEL.md", "README.md"]}
+PAGE = (ROOT / "page" / "sieve.html").read_text()
 
 
 def test_no_fourteen_day_wait_is_left_anywhere():
@@ -14,7 +14,7 @@ def test_no_fourteen_day_wait_is_left_anywhere():
 
 
 def test_no_per_thread_yes_is_left_in_the_cleanup_rules():
-    for name in ["skills/siphon-daily-review/SKILL.md", "skills/siphon-execute/SKILL.md", "docs/SAFETY.md"]:
+    for name in ["skills/sieve-daily-review/SKILL.md", "skills/sieve-execute/SKILL.md", "docs/SAFETY.md"]:
         t = TEXT[name]
         assert not re.search(r"list the exact threads to the user", t, re.I), name
         assert not re.search(r"only after (a|an explicit) yes", t, re.I), name
@@ -22,8 +22,8 @@ def test_no_per_thread_yes_is_left_in_the_cleanup_rules():
 
 
 def test_the_rule_says_the_execute_click_is_the_approval_and_keeps_its_limits():
-    review = TEXT["skills/siphon-daily-review/SKILL.md"]
-    run = TEXT["skills/siphon-execute/SKILL.md"]
+    review = TEXT["skills/sieve-daily-review/SKILL.md"]
+    run = TEXT["skills/sieve-execute/SKILL.md"]
     safe = TEXT["docs/SAFETY.md"]
     for t in (review, safe):
         assert "Execute" in t and re.search(r"no per-thread (yes|question)", t), t[:80]
@@ -43,6 +43,6 @@ def test_the_settings_switch_says_it_plainly():
 
 
 def test_the_runner_writes_cleared_at_with_the_finished_state():
-    run = TEXT["skills/siphon-execute/SKILL.md"]
+    run = TEXT["skills/sieve-execute/SKILL.md"]
     assert run.count('cleared_at: "<ISO>"') == 2          # the build result and the Try it result
     assert "cleared_at" in TEXT["docs/DATA-MODEL.md"]

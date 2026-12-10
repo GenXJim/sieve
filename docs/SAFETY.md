@@ -11,7 +11,7 @@ These rules are repeated inside every skill, because a skill may be read alone. 
 7. **No settings or hooks edits by agents.** The optional daily popup is a hook the user installs by running `scripts/install_hook.py` themselves (dry run available, dated backup, one entry added). Agents give the command and never run it. Agents also never edit `settings.json`, hooks files or tool configs when building a pick; they write an installer script for the user instead.
 8. **Evidence-bound claims.** Every claim about a product comes from a page that was fetched; depth is labelled `full article`, `blurb only` or `search only`. Blocked sources (for example Reddit) are skipped, not worked around.
 9. **Never copy.** No one else's code, prompts, text or assets.
-10. **Local data.** Config, ledgers and logs live in the data folder (default `~/.siphon`) on the user's machine. The page is published only when the user says yes, and is private by default on their own account.
+10. **Local data.** Config, ledgers and logs live in the data folder (default `~/.sieve`) on the user's machine. The page is published only when the user says yes, and is private by default on their own account.
 
 ## What the plugin can reach
 

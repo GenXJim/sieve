@@ -1,7 +1,7 @@
 """Check now: a button in the funnel header that asks for the daily review.
 
 The page cannot start Claude. It writes runs/check = {status: "requested", requested_at} and a runner
-(the siphon-execute skill) that polls the same database claims it. These tests play the runner from the
+(the sieve-execute skill) that polls the same database claims it. These tests play the runner from the
 outside with window.__remote (tests/mock_claude.js), and drive the page with real clicks and key presses."""
 import datetime as dt
 import re
