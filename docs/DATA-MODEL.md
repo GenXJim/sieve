@@ -63,4 +63,4 @@ One document. The Settings tab loads it on start, shows the starter values (mark
 ## Ranking and writing rules
 
 - Continue ids after the highest existing one. Read the collection first so nothing repeats.
-- One write at a time; wait 2 seconds between writes. When merging into a doc someone else may be editing, pin the write to the version you read and re-read once if it is refused.
+- Write in batches of up to 50 ops per call (a call commits all or none), with 2 seconds between calls. New documents need no version; a merge into a document that exists does. When merging into a doc someone else may be editing, pin the write to the version you read and re-read once if it is refused.

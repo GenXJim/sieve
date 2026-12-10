@@ -46,3 +46,12 @@ def test_the_runner_writes_cleared_at_with_the_finished_state():
     run = TEXT["skills/sieve-execute/SKILL.md"]
     assert run.count('cleared_at: "<ISO>"') == 2          # the build result and the Try it result
     assert "cleared_at" in TEXT["docs/DATA-MODEL.md"]
+
+
+def test_writes_go_in_batches_not_one_at_a_time():
+    review = TEXT["skills/sieve-daily-review/SKILL.md"]
+    model = TEXT["docs/DATA-MODEL.md"]
+    for t in (review, model):
+        assert not re.search(r"one write at a time", t, re.I)
+        assert "up to 50" in t and "2 seconds between" in t
+    assert "all or none" in review
